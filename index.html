@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Life Quest — Turn Your Life Into an RPG</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Main Journal Container -->
+  <div class="journal-container">
+
+    <!-- Header Section: Title, Subtitle, Date, and Coin Balance -->
+    <header class="rpg-header pixel-box">
+      <div class="header-decorations" aria-hidden="true">
+        <span class="sparkle sparkle-gold">✦</span>
+        <span class="sparkle sparkle-pink">★</span>
+      </div>
+
+      <div class="header-title-group">
+        <h1 class="game-title">LIFE QUEST</h1>
+        <p class="game-subtitle">“Make your everyday life an adventure.”</p>
+      </div>
+
+      <div class="header-status-group">
+        <div class="status-badge date-badge">
+          <span class="badge-label">DATE</span>
+          <span id="current-date" class="badge-value">Loading...</span>
+        </div>
+
+        <div class="status-badge coin-badge">
+          <!-- Small pixel-art gold coin SVG -->
+          <svg class="pixel-icon" width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="3" y="1" width="4" height="1" fill="#8b5a00"/>
+            <rect x="2" y="2" width="1" height="1" fill="#8b5a00"/>
+            <rect x="7" y="2" width="1" height="1" fill="#8b5a00"/>
+            <rect x="1" y="3" width="1" height="4" fill="#8b5a00"/>
+            <rect x="8" y="3" width="1" height="4" fill="#8b5a00"/>
+            <rect x="2" y="7" width="1" height="1" fill="#8b5a00"/>
+            <rect x="7" y="7" width="1" height="1" fill="#8b5a00"/>
+            <rect x="3" y="8" width="4" height="1" fill="#8b5a00"/>
+            <rect x="3" y="2" width="4" height="6" fill="#f2c14e"/>
+            <rect x="2" y="3" width="6" height="4" fill="#f2c14e"/>
+            <rect x="3" y="3" width="1" height="3" fill="#fff0b3"/>
+            <rect x="4" y="3" width="2" height="4" fill="#e6a82e"/>
+          </svg>
+          <span class="badge-label">COINS</span>
+          <span id="coin-balance" class="badge-value">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Notification Area for Quest Rewards and Level Up Messages -->
+    <div id="notification-area" class="notification-area" aria-live="polite"></div>
+
+    <!-- Main Two-Column RPG Journal Layout -->
+    <main class="main-layout">
+
+      <!-- Left Column: Character Panel -->
+      <section class="character-panel pixel-box" aria-labelledby="character-heading">
+        <div class="panel-header">
+          <span class="sparkle sparkle-gold" aria-hidden="true">✦</span>
+          <h2 id="character-heading" class="panel-title">CHARACTER</h2>
+          <span class="sparkle sparkle-gold" aria-hidden="true">✦</span>
+        </div>
+
+        <!-- Character Card with Pixel-Art Adventurer Illustration (kept separate from JS logic) -->
+        <div class="character-card">
+          <div class="avatar-frame">
+            <span class="avatar-sparkle top-left" aria-hidden="true">✦</span>
+            <span class="avatar-sparkle bottom-right" aria-hidden="true">★</span>
+
+            <!-- Pixel-art Adventurer SVG (16x16 grid) -->
+            <svg class="adventurer-sprite" width="128" height="128" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="Pixel-art Adventurer character">
+              <!-- Hat / Hood (Muted Green & Golden Feather) -->
+              <rect x="5" y="1" width="6" height="1" fill="#4a3222"/>
+              <rect x="4" y="2" width="8" height="1" fill="#557a55"/>
+              <rect x="3" y="3" width="10" height="1" fill="#6b8e6b"/>
+              <rect x="2" y="4" width="12" height="1" fill="#4a3222"/>
+              <rect x="11" y="1" width="2" height="1" fill="#f2c14e"/>
+              <rect x="12" y="2" width="1" height="1" fill="#e6a82e"/>
+
+              <!-- Hair & Face -->
+              <rect x="4" y="5" width="8" height="1" fill="#8b6b4f"/>
+              <rect x="4" y="6" width="1" height="3" fill="#8b6b4f"/>
+              <rect x="11" y="6" width="1" height="3" fill="#8b6b4f"/>
+              <rect x="5" y="6" width="6" height="3" fill="#fce0c8"/>
+              <!-- Eyes -->
+              <rect x="6" y="7" width="1" height="1" fill="#4a3222"/>
+              <rect x="9" y="7" width="1" height="1" fill="#4a3222"/>
+              <!-- Rosy Cheeks (Pastel Pink) -->
+              <rect x="5" y="8" width="1" height="1" fill="#f4b8c4"/>
+              <rect x="10" y="8" width="1" height="1" fill="#f4b8c4"/>
+
+              <!-- Cozy Scarf (Pastel Pink) -->
+              <rect x="4" y="9" width="8" height="1" fill="#f4b8c4"/>
+              <rect x="5" y="10" width="2" height="2" fill="#e89eb0"/>
+
+              <!-- Tunic & Cloak -->
+              <rect x="4" y="10" width="1" height="3" fill="#557a55"/>
+              <rect x="7" y="10" width="5" height="3" fill="#6b8e6b"/>
+              <rect x="3" y="11" width="1" height="2" fill="#fce0c8"/>
+              <rect x="12" y="11" width="1" height="2" fill="#fce0c8"/>
+
+              <!-- Belt & Gold Buckle -->
+              <rect x="4" y="12" width="8" height="1" fill="#5c4033"/>
+              <rect x="7" y="12" width="2" height="1" fill="#f2c14e"/>
+
+              <!-- Boots -->
+              <rect x="5" y="13" width="2" height="2" fill="#4a3222"/>
+              <rect x="9" y="13" width="2" height="2" fill="#4a3222"/>
+            </svg>
+          </div>
+
+          <h3 class="character-name">Adventurer</h3>
+          <p class="character-level">Level <span id="player-level">1</span></p>
+        </div>
+
+        <!-- XP Progress Bar -->
+        <div class="xp-section">
+          <div class="xp-header">
+            <span class="xp-label">EXPERIENCE</span>
+            <span class="xp-text"><span id="current-xp">0</span> / <span id="required-xp">100</span> XP</span>
+          </div>
+          <div class="xp-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="xp-bar-track">
+            <div id="xp-bar-fill" class="xp-bar-fill"></div>
+          </div>
+        </div>
+
+        <!-- Character Stats Section -->
+        <div class="stats-section">
+          <h3 class="section-subheading">CHARACTER STATS</h3>
+
+          <div class="stat-list">
+            <!-- INT Stat -->
+            <div class="stat-row">
+              <div class="stat-info">
+                <!-- Pixel Book Icon -->
+                <svg class="pixel-icon" width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="2" y="1" width="6" height="8" fill="#5c4033"/>
+                  <rect x="3" y="2" width="4" height="6" fill="#7da0c4"/>
+                  <rect x="3" y="2" width="1" height="6" fill="#4d6d8e"/>
+                  <rect x="5" y="3" width="1" height="2" fill="#fdf6e3"/>
+                </svg>
+                <span class="stat-code">INT</span>
+                <span class="stat-name">Intelligence</span>
+              </div>
+              <span id="stat-int" class="stat-value">0</span>
+            </div>
+
+            <!-- STR Stat -->
+            <div class="stat-row">
+              <div class="stat-info">
+                <!-- Pixel Heart / Strength Icon -->
+                <svg class="pixel-icon" width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="2" y="2" width="2" height="1" fill="#e87a90"/>
+                  <rect x="6" y="2" width="2" height="1" fill="#e87a90"/>
+                  <rect x="1" y="3" width="4" height="2" fill="#f497aa"/>
+                  <rect x="5" y="3" width="4" height="2" fill="#e87a90"/>
+                  <rect x="2" y="5" width="6" height="1" fill="#e87a90"/>
+                  <rect x="3" y="6" width="4" height="1" fill="#e87a90"/>
+                  <rect x="4" y="7" width="2" height="1" fill="#c95b72"/>
+                  <rect x="2" y="3" width="1" height="1" fill="#ffe6eb"/>
+                </svg>
+                <span class="stat-code">STR</span>
+                <span class="stat-name">Strength</span>
+              </div>
+              <span id="stat-str" class="stat-value">0</span>
+            </div>
+
+            <!-- DISC Stat -->
+            <div class="stat-row">
+              <div class="stat-info">
+                <!-- Pixel Shield Icon -->
+                <svg class="pixel-icon" width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="2" y="1" width="6" height="1" fill="#5c4033"/>
+                  <rect x="2" y="2" width="6" height="4" fill="#6b8e6b"/>
+                  <rect x="3" y="6" width="4" height="1" fill="#6b8e6b"/>
+                  <rect x="4" y="7" width="2" height="1" fill="#557a55"/>
+                  <rect x="4" y="3" width="2" height="2" fill="#f2c14e"/>
+                </svg>
+                <span class="stat-code">DISC</span>
+                <span class="stat-name">Discipline</span>
+              </div>
+              <span id="stat-disc" class="stat-value">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Future Feature Placeholder & Prototype Testing Controls -->
+        <div class="panel-actions">
+          <button type="button" class="pixel-btn btn-shop" disabled title="Future feature">
+            Reward Shop — Coming Soon
+          </button>
+
+          <button type="button" id="reset-progress-btn" class="pixel-btn btn-reset">
+            Reset Saved Progress (Test)
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Column: Daily Quest Panel -->
+      <section class="quest-panel pixel-box" aria-labelledby="quests-heading">
+        <div class="panel-header">
+          <span class="sparkle sparkle-pink" aria-hidden="true">★</span>
+          <h2 id="quests-heading" class="panel-title">DAILY QUESTS</h2>
+          <span class="sparkle sparkle-pink" aria-hidden="true">★</span>
+        </div>
+
+        <p class="quest-intro">
+          Complete today’s quests to earn XP, coins, and build your adventurer stats!
+        </p>
+
+        <!-- JavaScript fills this container with 3 daily quest cards -->
+        <div id="quest-list" class="quest-list"></div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="journal-footer">
+      <span>✦ Adventurer’s Personal Quest Journal — Prototype v1 ✦</span>
+    </footer>
+  </div>
+
+  <!-- Load Game Logic -->
+  <script src="script.js"></script>
+</body>
+</html>
+
