@@ -686,3 +686,42 @@ function stopThemePreview() {
   - History starts honestly from Version 4 instead of being invented.
 - On top of that, preview features had to be added without ever changing that saved data.
 - This was hard to trust, especially after the Version 3 files unexpectedly reverted. So I built an automated test setup that loads real old saves from each version, checks every value, refreshes the game repeatedly, and confirms nothing is lost or duplicated. It ended with 212 passing checks, and I used Git checkpoints so the working version could always be recovered.
+
+---
+
+## Bug Fix — Version 4.1: Pop-ups and Overlays Always Visible
+
+**Problem (found in a real browser):** the Settings, Item Preview and Progression Guide pop-ups, their dark backgrounds, and the Theme Preview banner were all visible at once, showing placeholder text ("Item", "Theme"). Save Nickname showed its notification but the Settings window stayed open, and other buttons seemed dead.
+
+**Cause (a CSS cascade conflict):**
+- JavaScript shows and hides elements by adding or removing the class `hidden`. In `style.css`, `.hidden { display: none; }` was written in the Version 2 section (around line 612).
+- Version 4 added `.modal-overlay { display: flex; }`, `.theme-banner { display: flex; }` and `.welcome-screen { display: flex; }` much **later** in the same file.
+- All of these selectors are equally strong (one class). When two equally strong rules disagree, CSS uses the one written later. So `display: flex` beat `display: none`, and every pop-up and the banner were visible even with the `hidden` class.
+- The JavaScript was actually working. For example, `saveNicknameChange()` did add `hidden` to the Settings window, but the CSS ignored it. The visible full-screen overlays (`position: fixed; inset: 0`) sat on top of the page and caught every click, which is why buttons seemed unresponsive.
+- The project doesn't use the HTML `hidden` attribute, so a `[hidden]` rule isn't needed.
+
+**Why the 212 tests didn't catch it:** they checked that JavaScript added and removed the `hidden` class, but they never calculated what the CSS actually displays.
+
+**Fix:**
+1. `style.css`: `.hidden { display: none !important; }`. This class has only one job, hiding things, so it must win over any `display` rule, wherever that rule is in the file.
+2. `style.css`: the only other `display: … !important` rule (`.option-title-row`, from Version 2) was replaced by a more specific selector, `.option-card > .option-title-row`. It looks the same, but nothing else can override `.hidden` anymore.
+3. `script.js`: `openModal()` now closes any other open pop-up first (using a new `modalIds` list), so two windows can never stack. `startGame()` makes sure the page starts with no pop-up open and no preview active.
+4. `preview.js`: `startThemePreview()` closes open pop-ups so the themed website is visible.
+5. `welcome.js`: `showWelcomeScreen()` closes pop-ups and ends any theme preview.
+
+No player data, save format or features changed. No z-index values or extra overlays were added.
+
+**New regression tests (29 tests; total now 241 passed, 0 failed):**
+- **CSS cascade simulator:** reads `style.css` and calculates the winning `display` value. It checks that all 13 elements marked `hidden` in `index.html` really compute to `display: none`, that `.modal-overlay` and `.theme-banner` are hidden by `.hidden`, and that every class with a `display` rule loses to `.hidden`.
+- **The pop-ups really close:** Save Nickname, Cancel, Close Preview, the guide's Close button, Exit Preview, Escape, and clicking the dark background each close what they should. Clicking inside a window does not close it.
+- **Only one pop-up at a time:** opening a second window always closes the first.
+- **Nothing opens on its own:** refreshing, even during a theme preview, opens nothing and shows the real theme. The real item and theme names appear instead of the placeholders, and player data is kept.
+
+**Manual browser check (the automated browser tool is still unavailable):**
+1. Hard-refresh the page (Cmd+Shift+R) so the browser loads the new `style.css`. Confirm no pop-up, dark overlay or banner is visible and every button works.
+2. ⚙ Settings → change the nickname → **Save Nickname**: the window closes and the name updates. Open it again → **Cancel**: it closes.
+3. **★ View Progression** → **✕ Close**. Open it again → press **Escape**. Open it again → click the dark area outside the window. Each time it should close.
+4. Shop → **Preview** on Golden Crown: the window shows "Golden Crown" (not "Item") → **Close Preview**.
+5. Shop → **Preview** on Midnight Theme: only the bottom banner appears, showing "Previewing: Midnight Theme" → **Exit Preview**: the normal theme returns.
+6. Open the guide, then press Preview on a roadmap item: only the item preview should be open, not both.
+7. Start a theme preview and refresh the page: the site should load with your real theme and no banner.

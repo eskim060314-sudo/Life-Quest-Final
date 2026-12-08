@@ -126,6 +126,7 @@ function startThemePreview(itemId) {
   }
 
   previewThemeId = item.value;
+  closeAllModals();        // close pop-ups so the whole themed website is visible
   applyTheme();            // wardrobe.js: shows previewThemeId while it is set
   renderThemeBanner();
   document.getElementById("theme-preview-banner").classList.remove("hidden");

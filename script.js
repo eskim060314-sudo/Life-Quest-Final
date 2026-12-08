@@ -1136,8 +1136,20 @@ function refreshAllScreens() {
 // 8b. Pop-up Windows (modals)
 // --------------------------------------------------------------------------
 
-// Opens a pop-up window by its id
+// The ids of all pop-up windows (only ONE may be open at a time)
+const modalIds = ["progression-modal", "item-preview-modal", "settings-modal"];
+
+// Opens a pop-up window by its id.
+// Any other open pop-up is closed first, so two windows never stack.
 function openModal(modalId) {
+  for (let i = 0; i < modalIds.length; i++) {
+    if (modalIds[i] !== modalId && isModalOpen(modalIds[i])) {
+      if (modalIds[i] === "item-preview-modal") {
+        previewItemId = null;   // forget the old item preview too
+      }
+      closeModal(modalIds[i]);
+    }
+  }
   document.getElementById(modalId).classList.remove("hidden");
 }
 
@@ -1503,6 +1515,10 @@ function startGame() {
   setUpProgressionGuide();
   setUpPreviews();
   setUpWelcomeAndSettings();
+
+  // Make sure the page always starts with no pop-up open and no preview active
+  closeAllModals();
+  stopThemePreview();
 
   // The Escape key closes any open pop-up window
   document.addEventListener("keydown", function (event) {

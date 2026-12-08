@@ -35,6 +35,10 @@ function hasExistingProgress() {
 
 // Shows the welcome screen and hides the game
 function showWelcomeScreen() {
+  // No pop-up or preview should stay on top of the welcome screen
+  closeAllModals();
+  stopThemePreview();
+
   document.getElementById("welcome-character").innerHTML = buildCharacterSvg(equippedItems);
   document.getElementById("welcome-error").textContent = "";
   document.getElementById("welcome-nickname").value = "";

@@ -608,9 +608,14 @@ body {
    Version 2: Quest Board (choose 4 of 8 quests)
    ========================================================================== */
 
-/* Used by JavaScript to show or hide whole sections */
+/* Used by JavaScript to show or hide whole sections.
+   BUG FIX (Version 4.1): "!important" is needed here. Without it, any rule
+   written LATER in this file with the same strength (one class), such as
+   .modal-overlay { display: flex; } or .theme-banner { display: flex; },
+   wins the CSS cascade and makes "hidden" elements visible again.
+   This class has only one job (hide things), so it must always win. */
 .hidden {
-  display: none;
+  display: none !important;
 }
 
 /* Easier-to-read text for instructions and descriptions (no italics) */
@@ -684,8 +689,10 @@ body {
   box-shadow: 4px 4px 0px var(--green-dark);
 }
 
-.option-title-row {
-  display: flex !important;
+/* (Version 4.1) A more specific selector instead of "!important", so that
+   .hidden stays the only rule that uses !important for display. */
+.option-card > .option-title-row {
+  display: flex;
   align-items: center;
   gap: 8px;
 }
