@@ -595,3 +595,4 @@ function setUpGuideTabButton(sectionName) {
     showGuideSection(sectionName);
   });
 }
+

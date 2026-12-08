@@ -259,3 +259,4 @@ function renderJournal() {
   document.getElementById("journal-achievement-count").textContent =
     renderAchievementCollection("journal-achievement-list");   // shared with the guide (progression.js)
 }
+

@@ -210,3 +210,4 @@ function setUpPreviews() {
   document.getElementById("theme-banner-buy-btn").addEventListener("click", purchaseFromThemePreview);
   document.getElementById("theme-banner-equip-btn").addEventListener("click", equipFromThemePreview);
 }
+

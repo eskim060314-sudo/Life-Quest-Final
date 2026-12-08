@@ -321,3 +321,368 @@ Scripts load in this order: `items.js` → `character.js` → `script.js` → `s
    The `while` loop keeps giving levels as long as there are 50 XP to spend, so a big reward can give two levels at once. Then a `for` loop goes through every shop item and lists the ones that just unlocked. This connects completing quests to earning new rewards.
 
 *(Bonus, if there is time: `drawPixelArt()` in `character.js` shows how text rows like `"..OSSO.."` become a picture.)*
+
+---
+
+# Version 4 — Final Version
+
+## How to Run the Website
+1. Open the `life quest` folder.
+2. Double-click `index.html` to open it in Chrome, Safari, Firefox or Edge. Or run a local server in the folder with `python3 -m http.server 8765` and open http://localhost:8765.
+3. No internet, packages, accounts or backend are needed. All progress is saved in your browser's `localStorage`.
+4. All 9 script files must stay in the same folder as `index.html`.
+
+## Summary of New Features
+1. **Progression Guide** (a pop-up window opened with **★ View Progression** on Home) with three sections:
+   - **Level Roadmap**: Levels 1–10 as a timeline. It shows the items unlocked at each level (with previews, rarity, price and status), level achievements, and whether each level is completed, current ("★ You are here") or upcoming. A note explains that leveling continues past Level 10.
+   - **Character Titles**: all 9 titles in 3 paths. Each card shows the stat range, an icon, its status (Active, Requirement met, Passed or Locked) and a progress bar. The active title is highlighted in gold.
+   - **Preview Your Future Title**: sliders for INT/STR/DISC that show the title those stats would give. It uses the same title rules as the real game, never changes real progress, and has a "Reset to My Real Stats" button.
+   - **Achievements**: the full collection (shared with the Journal).
+2. **Next Milestone box** on Home, for example "Next Milestone: Level 3 — Unlock Wizard Hat, Braided Hair, Mage Robe, and Knight Armor. 30 XP to go". It updates automatically.
+3. **Achievement Collection**: all 8 achievements, locked and unlocked. Each card shows the requirement, progress (a bar for number goals, a status line for simple goals) and a Locked / ✓ Unlocked badge, plus a total ("Achievements: 3 / 8").
+4. **Shop item previews**: every shop card has a **Preview** button, even for locked or unaffordable items. The preview window shows your current look next to your look with the item, labeled "Preview Only — Item Not Equipped". You can buy from there using the same purchase rules as the shop.
+5. **Theme previews**: Preview on a theme recolors the whole website and shows a banner at the bottom with the theme name, PREVIEW MODE, required level, price, and Purchase / Equip / Exit Preview buttons.
+6. **Adventure Journal tab**: Adventure Overview (10 stat boxes), Quest History (grouped by date, newest first), Growth Timeline (level-ups, title changes, achievements, purchases) and the Achievement Collection.
+7. **Welcome screen and nickname**: first-time players (and players coming from Versions 1–3) choose a nickname of 1–20 characters. The nickname appears above the character's title. **⚙ Settings** in the header lets you change it later.
+8. **Visual polish**: pixel icons (stars, coins, books, hearts, shields, crowns), a lined-paper journal, a golden style for unlocked achievements and the active title, lock ribbons that make locked items look like goals, and gentle animations (tab fade, XP bar growth, pop-in notifications, a glow on level-up and achievement messages, preview transitions). Animations are turned off if the computer is set to reduce motion.
+
+## Final Website Structure
+```
+Welcome Screen (first visit / after reset)
+└── Game
+    ├── Header: title, pixel icons, date, coins, ⚙ Settings
+    ├── Navigation: Home | Shop | Wardrobe | Adventure Journal
+    ├── Home: character (nickname, title, level, XP, ★ View Progression,
+    │         Next Milestone, stats, reset) + daily quests + unlocked achievements
+    ├── Shop: 17 items in 4 categories, each with Preview + Purchase
+    ├── Wardrobe: large preview + 7 customization sections
+    ├── Adventure Journal: overview, quest history, growth timeline, achievements
+    └── Pop-ups: Progression Guide, Item Preview, Settings, Theme Preview banner
+```
+
+## Design Decisions
+- **The Progression Guide is a pop-up, not a 5th tab.** This keeps the navigation simple, and it opens right from the XP area where players think about leveling.
+- **One source of truth.** The roadmap and milestone read `shopItems`, and the title cards and title rules both read `titlePaths`. Changing a price or level in `items.js` updates every screen.
+- **Previews only use separate "preview" variables.** They never touch the real game variables (explained below).
+- **Honest history.** Older saves have no dated history, so nothing is invented. The journal shows when tracking began.
+- **A local profile, not an account.** The nickname is just a saved string, with no passwords.
+- **No external fonts or images.** All icons and characters are SVG pixel art drawn by the project's own code.
+
+## Modified and New Files
+| File | Status | What it does |
+|---|---|---|
+| `progression.js` | **New** | Progression Guide: roadmap, next milestone, title collection, title simulator, achievement cards (shared) |
+| `preview.js` | **New** | Item preview window and theme preview banner |
+| `journal.js` | **New** | Records history and draws the Adventure Journal |
+| `welcome.js` | **New** | Welcome screen, nickname checks, Settings, header decorations |
+| `script.js` | Modified | New variables, shared title function, achievement progress, saving/loading V4 data, pop-up helpers, history hooks in `completeQuest`, 4th tab, reset |
+| `items.js` | Modified | Added `titlePaths` and `pixelIcons` |
+| `shop.js` | Modified | Preview button and lock ribbon on cards; purchases recorded in the timeline |
+| `wardrobe.js` | Modified | `applyTheme` shows a preview theme without changing the real one; equipping a theme ends a preview |
+| `index.html` | Modified | Welcome screen, Settings button, Journal tab, View Progression button, milestone box, pop-ups, theme banner; loads 9 scripts |
+| `style.css` | Modified | Styles for everything above, plus animations |
+| `character.js` | Unchanged | Same layered character art |
+
+Script order: `items.js` → `character.js` → `script.js` → `shop.js` → `wardrobe.js` → `progression.js` → `preview.js` → `journal.js` → `welcome.js`.
+
+## Important Variables (new in Version 4, `script.js`)
+**Real game state (saved):**
+- `playerNickname`: the nickname (`""` means not chosen yet, so the welcome screen appears).
+- `questHistory`: array of `{ date, title, xp, coins, statCategory, statReward }`.
+- `growthTimeline`: array of `{ date, type, description }`. Type is `"level"`, `"title"`, `"achievement"`, `"purchase"` or `"start"`.
+- `totalXPEarned` and `totalCoinsEarned`: all-time earnings. These are different from `playerCoins`, the coins you can still spend.
+- `activeDates`: the days on which you completed at least one quest.
+- `trackingStartDate` and `hasFullHistory`: when the journal started, and whether it has everything from day one.
+- `MAX_NICKNAME_LENGTH` = 20.
+
+**Temporary preview state (NEVER saved):** `previewItemId`, `previewThemeId`, `previewTitleStats`.
+
+Other constants: `ROADMAP_LAST_LEVEL` = 10, `GUIDE_SECTIONS`, `SIMULATOR_MAX_STAT` = 40 (progression.js), and `MONTH_NAMES` (journal.js).
+
+## Important Arrays and Objects
+- `titlePaths` (items.js): 3 path objects, each with `statCode`, `statName`, `pathName` and `tiers` (`{ name, min, max }`).
+- `pixelIcons` (items.js): 8 × 8 pixel art for INT/STR/DISC, star, coin, crown, scroll, trophy and lock.
+- `timelineIcons` (journal.js): which icon each timeline event type uses.
+- The overview list in `renderJournalOverview` is an array of `{ label, value, icon }` that a loop turns into boxes.
+- Existing arrays reused: `shopItems` (roadmap, milestone), `achievementList` (collection) and `tabNames` (now 4 tabs).
+
+## New and Modified Functions
+- **script.js (new):**
+  - `getTitleForStats`, `getTitleFromPath`, `getAchievementProgress`, `restoreVersion4Data`, `getDisplayName`
+  - Pop-up helpers: `openModal`, `closeModal`, `isModalOpen`, `closeAllModals`, `setUpModalCloseOnBackground`
+- **script.js (modified):**
+  - `getCharacterTitle` now calls `getTitleForStats`.
+  - `checkAchievements` records unlocks in the timeline.
+  - `completeQuest` records history, totals, active days, level-ups and title changes.
+  - `saveGameData` and `loadGameData` handle the new data.
+  - `updateCharacterDisplay` and `renderAchievements` show the nickname and the count.
+  - `refreshAllScreens` also redraws the milestone, journal, guide and previews.
+  - `showTab` now has 4 tabs.
+  - `resetSavedProgress` clears everything and returns to the welcome screen.
+  - `startGame` connects the new parts.
+- **progression.js:**
+  - `joinNames`, `getItemsForLevel`, `getAchievementsForLevel`, `createProgressBar`
+  - `getNextMilestone`, `renderNextMilestone`, `createRoadmapItem`, `renderLevelRoadmap`
+  - `getTierRangeText`, `createTitleCard`, `renderTitleCollection`
+  - `clampSimulatorValue`, `updateTitleSimulator`, `resetTitleSimulator`
+  - `createAchievementCard`, `renderAchievementCollection`
+  - `renderProgressionGuide`, `openProgressionGuide`, `showGuideSection`, `refreshProgressionGuideIfOpen`, `setUpProgressionGuide`, `setUpGuideTabButton`
+- **preview.js:**
+  - `previewShopItem`, `getPurchaseAvailabilityText`
+  - `openItemPreview`, `renderItemPreview`, `purchaseFromItemPreview`, `closeItemPreview`
+  - `startThemePreview`, `renderThemeBanner`, `purchaseFromThemePreview`, `equipFromThemePreview`, `stopThemePreview`
+  - `refreshPreviewDisplays`, `setUpPreviews`
+- **journal.js:**
+  - `addTimelineEvent`, `recordQuestHistory`, `recordActiveDate`, `formatJournalDate`
+  - `createOverviewBox`, `renderJournalOverview`, `renderQuestHistory`, `renderGrowthTimeline`, `renderJournal`
+- **welcome.js:**
+  - `validateNickname`, `hasExistingProgress`, `showWelcomeScreen`, `hideWelcomeScreen`, `startAdventure`
+  - `openSettings`, `saveNicknameChange`, `renderDecorations`, `setUpWelcomeAndSettings`
+- **shop.js:** `createShopCard` adds the Preview button and lock ribbon. `purchaseItem` adds a timeline entry.
+- **wardrobe.js:** `applyTheme` handles the preview theme. `equipOption` ends a theme preview.
+
+## Repeat Loops
+- **`renderLevelRoadmap`**: `for (let level = 1; level <= 10; level++)` builds one roadmap row per level. Inside it, the helper `getItemsForLevel` loops through `shopItems`, and `getAchievementsForLevel` loops through `achievementList`.
+- **`getNextMilestone`**: a `for` loop through `shopItems` that remembers the smallest `requiredLevel` above the player's level.
+- **`renderTitleCollection`**: nested loops. The outer loop goes through the 3 paths and the inner loop through the 3 tiers, giving 9 cards.
+- **`getTitleFromPath`**: loops through the tiers and keeps the last one the stat value reaches.
+- **`renderQuestHistory` / `renderGrowthTimeline`**: loop **backwards** (`i--`) so the newest entries come first. A new date heading starts whenever the date changes.
+- **`completeQuest`**: `for (let level = levelBeforeQuest + 1; level <= playerLevel; level++)` writes one "Reached Level N" entry for each level gained.
+- **`renderAchievementCollection`**: one card for each achievement, used by both the Journal and the Guide.
+- **`updateTitleSimulator` / `resetTitleSimulator`**: loop through `["INT", "STR", "DISC"]` to read or set each slider.
+- **`renderJournalOverview` / `renderDecorations`**: loops that turn data arrays into boxes and icons.
+
+## If Statements
+- **`getTitleForStats`**: if all stats are 0 → "Adventurer". If 2 or more stats tie for highest → "Adventurer". Otherwise `if / else if` picks the winning stat.
+- **`createTitleCard`**: `if / else if` picks the status: Active → Requirement met → Passed → Locked.
+- **`renderLevelRoadmap`**: `if (level < playerLevel)` completed, `else if (level === playerLevel)` current, `else` upcoming.
+- **`createAchievementCard`**: if the target is above 1, show a progress bar, otherwise show a status line. If unlocked, use the golden style.
+- **`previewShopItem`**: if the item is a theme, preview the theme, otherwise open the item preview.
+- **`applyTheme`**: if a preview theme is set, show it, otherwise show the real theme.
+- **`renderThemeBanner`**: if the theme is already owned, show Equip, otherwise show Purchase (disabled with the reason if it can't be bought).
+- **`validateNickname`**: an empty nickname is an error, more than 20 characters is an error, otherwise it is valid.
+- **`restoreVersion4Data`**: if the save has a tracking start date, keep it. Otherwise it is an older save, so tracking starts today and `hasFullHistory` is false.
+- **`recordActiveDate`**: only adds today if it is not already in the list.
+
+## Preview State vs. Actual Game State
+The game keeps two separate groups of variables:
+
+| Real game state (saved) | Preview state (never saved) |
+|---|---|
+| `equippedItems`, `activeTheme`, `ownedItemIds`, `playerCoins`, stats, achievements… | `previewItemId`, `previewThemeId`, `previewTitleStats` |
+
+- **Item preview**: `getLookWithOption()` makes a **copy** of `equippedItems` with one item swapped in, and only that copy is drawn. Closing the preview sets `previewItemId = null`. The real look was never changed, so nothing needs to be restored.
+- **Theme preview**: `applyTheme()` shows `previewThemeId` while it is set, otherwise `activeTheme`. `saveGameData()` only saves `activeTheme`, so refreshing during a preview shows the real theme again.
+- **Title simulator**: it passes the slider values into `getTitleForStats()`, the same rules as the real character, but never writes them into the real stats.
+- **Buying from a preview** calls the normal `purchaseItem()`, so the level, ownership and coin checks can't be skipped. Buying does not equip the item.
+
+## localStorage and History Tracking
+- Everything real is saved as one JSON object under the key `lifeQuestSaveData`, using `JSON.stringify` to save and `JSON.parse` to load.
+- History is written **only from real actions**:
+  - `completeQuest` adds a quest history entry, the totals, the active day, level-ups and title changes.
+  - `purchaseItem` adds a purchase entry.
+  - `checkAchievements` adds an achievement unlock.
+  - `startAdventure` adds the first journal entry.
+- Nothing is written while the page loads, so refreshing never creates duplicate entries. Achievements can only unlock once, and `recordActiveDate` checks for duplicates.
+- **Older saves**: `restoreVersion4Data` keeps all old progress, starts empty history lists, and records today as the tracking start date with `hasFullHistory = false`. The journal then says "History tracking began with Version 4 on …". No past quests or dates are invented. The old `totalQuestsCompleted` from Version 3 is kept.
+- **Reset** clears all of this (after the existing confirmation) and returns to the welcome screen.
+
+## Technical Challenges and Solutions
+1. **One set of title rules for two uses.** The Version 3 title function only read the real stats, but the simulator needs hypothetical stats. I split it into `getTitleForStats(int, str, disc)`, which works for any numbers, and a small `getCharacterTitle()` that passes in the real stats. A test compared the new function against the Version 3 rules for hundreds of stat combinations, and they all matched.
+2. **Keeping previews from leaking into the real game.** I kept separate preview variables and drew the preview from a copied look. Tests confirm the save file never contains preview data and that refreshing mid-preview restores the real theme.
+3. **Honest history for old players.** I added `trackingStartDate` and `hasFullHistory` instead of making up past entries.
+4. **Avoiding duplicate timeline entries.** History is only recorded inside action functions, never during loading. Tests refresh the game twice and compare the history.
+5. **Files reverting during development (Version 3).** I made a Git checkpoint before starting Version 4 (commit `0365db0`, tag `v3-checkpoint`) and another after it (commit `288a9f7`). I also checked line counts and that every file contains its key functions.
+6. **Small test problems.** Two early test failures came from the test setup, not the game. One test reused a game where the level had already been set to 12, which correctly unlocked level achievements. The other created a second game, which replaced the first one's data. I fixed the tests, not the game code.
+7. **Editor formatting.** The editor changed some spacing in `script.js`, so a few edits had to target the exact text on disk.
+
+## Testing Results
+**Automated logic tests: 212 passed, 0 failed.** These are the 97 Version 3 tests plus 115 new Version 4 tests. They run the real project files against a simulated page and simulated localStorage in macOS's built-in JavaScript engine. **This is not a real browser.** The tests cover:
+- Version 2–3 features still work: daily quest selection and completion, XP/coins/stats, leveling (including past Level 10), titles, achievements, the shop, the wardrobe, themes, old saves, and reset.
+- Roadmap accuracy: 10 levels, all 17 items at the right levels, completed/current/upcoming, level achievements. Milestone text and "XP to go" for Levels 1, 2, 3 and 10.
+- Title collection statuses and progress, the title simulator's results (including ties), and that the simulator never changes stats, achievements or the save.
+- Achievement progress values (for example 4 / 10 and 2 / 5), locked and unlocked cards, and the same collection in the Journal and the Guide.
+- Item previews for locked and unaffordable items, that the equipped look never changes, that previews can't skip purchase rules, buying from a preview, closing, and the Preview button on all 17 cards.
+- Theme previews: the site shows the preview theme while the real theme stays the same, nothing is saved, a refresh mid-preview restores the real theme, exiting works, buying and equipping from the banner work, and equipping in the Wardrobe ends a preview.
+- Quest history fields, totals, active days, timeline events (title, level-ups including multi-level jumps, purchases, achievements), no duplicates after two refreshes, grouping by date with newest first, and empty states.
+- Nickname checks (empty, too long, extra spaces), the welcome screen showing or not showing, Settings, Version 3 saves (welcome note, all progress kept, honest tracking note), broken save data, and reset (clears everything and returns to the welcome screen).
+- Every element ID used in the JavaScript exists in `index.html`, and every file contains its expected functions.
+
+**NOT verified (the automated browser tool was unavailable). Please check by hand:**
+1. Clear the site data (DevTools console: `localStorage.clear()`) and reload. Check the welcome screen, try an empty nickname, then start.
+2. Home: choose 4 quests, complete some, and watch the XP bar, the notifications, and the milestone box updating.
+3. ★ View Progression: check the pop-up fits the screen, scrolls, and closes with the button, Escape, or a click outside. Try the sliders and the reset button.
+4. To unlock everything for testing, run `playerCoins = 1000; playerLevel = 10; refreshAllScreens(); saveGameData();` in the console.
+5. Shop: preview the Golden Crown (compare the two looks), buy from the preview, then preview the Midnight theme and check the banner and readability. Refresh during a preview to check it returns to your real theme.
+6. Wardrobe: equip items and themes, and check the character layers line up.
+7. Journal: check the overview, history, timeline and collection in all 3 themes.
+8. Look for overlapping elements or sideways scrolling at laptop width (about 1366 × 768).
+
+## Remaining Limitations
+- Not yet checked in a real browser (see above).
+- No real pixel font. External font services weren't allowed, so headings use bold monospace text.
+- History only starts with Version 4 for older players. Quest history keeps every entry, so after many months the list will get long (there are no pages or filters).
+- Only one accessory at a time. Nicknames are only saved in this browser, so another browser or device starts fresh.
+- The roadmap stops at Level 10 because no items need a higher level. Leveling itself continues forever.
+
+---
+
+# Final Presentation — Code Highlights
+
+## Highlight 1 — Variables, arrays and a repeat loop
+**File:** `progression.js` · **Function:** `getNextMilestone()` · **Lines 87–104**
+```js
+function getNextMilestone() {
+  let nextLevel = null;
+
+  // Find the smallest required level that is higher than the player's level
+  for (let i = 0; i < shopItems.length; i++) {
+    const level = shopItems[i].requiredLevel;
+    if (level > playerLevel) {
+      if (nextLevel === null || level < nextLevel) {
+        nextLevel = level;
+      }
+    }
+  }
+
+  if (nextLevel === null) {
+    return null;
+  }
+  return { level: nextLevel, items: getItemsForLevel(nextLevel) };
+}
+```
+- **In simple English:** the variable `nextLevel` starts empty (`null`). The `for` loop visits all 17 objects in the `shopItems` array. For each item that needs a higher level than the player has, it keeps that level if it is the smallest one found so far.
+- **What happens when it runs:** a Level 2 player ends with `nextLevel = 3`. The function then returns `{ level: 3, items: [Wizard Hat, Braided Hair, Mage Robe, Knight Armor] }`, which the Home page shows as "Next Milestone: Level 3". A Level 10 player gets `null`, and the page shows "All Rewards Unlocked!".
+- **Why it matters:** it reads the same `shopItems` array as the shop. If I change a required level in `items.js`, the milestone, the roadmap and the shop all update together.
+
+## Highlight 2 — Conditional logic with if statements
+**File:** `script.js` · **Functions:** `getTitleForStats()`, `getTitleFromPath()`, `getCharacterTitle()` · **Lines 395–462**
+```js
+function getTitleForStats(intValue, strValue, discValue) {
+  // Step 1: find the highest stat value
+  let highestValue = intValue;
+  if (strValue > highestValue) {
+    highestValue = strValue;
+  }
+  if (discValue > highestValue) {
+    highestValue = discValue;
+  }
+
+  // New players with all zero stats are just "Adventurer"
+  if (highestValue <= 0) {
+    return "Adventurer";
+  }
+
+  // Step 2: count how many stats share the highest value
+  let numberTied = 0;
+  if (intValue === highestValue) {
+    numberTied = numberTied + 1;
+  }
+  if (strValue === highestValue) {
+    numberTied = numberTied + 1;
+  }
+  if (discValue === highestValue) {
+    numberTied = numberTied + 1;
+  }
+
+  // A tie for the highest stat means no special title
+  if (numberTied >= 2) {
+    return "Adventurer";
+  }
+
+  // Step 3: which stat is the highest?
+  let winningStat = "";
+  if (intValue === highestValue) {
+    winningStat = "INT";
+  } else if (strValue === highestValue) {
+    winningStat = "STR";
+  } else {
+    winningStat = "DISC";
+  }
+
+  // Step 4: look up the title for that stat and value (titlePaths is in items.js)
+  return getTitleFromPath(winningStat, highestValue);
+}
+
+function getTitleFromPath(statCode, statValue) {
+  let title = "Adventurer";
+  for (let p = 0; p < titlePaths.length; p++) {
+    if (titlePaths[p].statCode === statCode) {
+      const tiers = titlePaths[p].tiers;
+      for (let t = 0; t < tiers.length; t++) {
+        if (statValue >= tiers[t].min) {
+          title = tiers[t].name;
+        }
+      }
+    }
+  }
+  return title;
+}
+
+// The title of the REAL character (uses the real stats)
+function getCharacterTitle() {
+  return getTitleForStats(statIntelligence, statStrength, statDiscipline);
+}
+```
+- **In simple English:** a chain of `if` statements answers four questions. What is the highest stat? Is everything 0? Is there a tie? Which stat won? Then `getTitleFromPath` looks up the tier (1–9, 10–24 or 25+) in the `titlePaths` data.
+- **What happens when it runs:** with INT 15, STR 4, DISC 7, the highest is 15, there is no tie, and INT wins. 15 reaches the "Wise Mage" tier (min 10) but not "Grand Sage" (min 25), so the result is **Wise Mage**. With INT 12 and STR 12 there is a tie, so the result is **Adventurer**.
+- **Why it matters:** this is how real-life habits change the character's identity. The same function serves the real character (`getCharacterTitle`) and the "Preview Your Future Title" simulator, so the two can never disagree.
+
+## Highlight 3 — Preview state vs. real game state
+**Files and lines:**
+- `script.js`, preview variables: **lines 232–238**
+- `wardrobe.js`, `applyTheme()`: **lines 35–41**
+- `preview.js`, `startThemePreview()` / `stopThemePreview()`: **lines 122–132** and **183–187**
+```js
+// script.js — 2e. TEMPORARY PREVIEW STATE (never saved to localStorage!)
+let previewItemId = null;    // shop item shown in the Item Preview window (null = closed)
+let previewThemeId = null;   // theme shown on the website during a theme preview (null = no preview)
+let previewTitleStats = { INT: 0, STR: 0, DISC: 0 };  // values used by the title simulator
+
+// wardrobe.js
+function applyTheme() {
+  if (previewThemeId !== null) {
+    document.body.setAttribute("data-theme", previewThemeId);
+  } else {
+    document.body.setAttribute("data-theme", activeTheme);
+  }
+}
+
+// preview.js
+function startThemePreview(itemId) {
+  const item = findShopItemById(itemId);
+  if (item === null || item.category !== "theme") {
+    return;
+  }
+
+  previewThemeId = item.value;
+  applyTheme();            // wardrobe.js: shows previewThemeId while it is set
+  renderThemeBanner();
+  document.getElementById("theme-preview-banner").classList.remove("hidden");
+}
+
+function stopThemePreview() {
+  previewThemeId = null;
+  document.getElementById("theme-preview-banner").classList.add("hidden");
+  applyTheme();
+}
+```
+- **In simple English:** the real theme is stored in `activeTheme`, and that is the one that gets saved. A preview only fills in a different variable, `previewThemeId`. `applyTheme()` uses one `if` statement: show the preview theme if there is one, otherwise show the real one.
+- **What happens when it runs:** clicking Preview on Midnight sets `previewThemeId = "midnight"`, and the CSS variables turn the whole site navy. `activeTheme` is still `"cozy"`. Exiting sets `previewThemeId` back to `null`, and the site returns to Cozy. Refreshing also returns to Cozy, because `previewThemeId` is never saved.
+- **Why it matters:** players can try anything without risk. A preview never costs coins, never equips an item, and never ends up in the save file.
+
+## Hardest Technical Accomplishment
+**Keeping one save file working across four versions while the game kept changing, and keeping previews out of it.**
+- Each version changed the rules:
+  - Version 1 saved 3 random quests.
+  - Version 2 changed this to choosing 4 of 8 quests.
+  - Version 3 changed leveling from 100 XP to 50 XP and added items, looks and themes.
+  - Version 4 added history and the nickname.
+- A player from any version can still open the game today without losing anything:
+  - Old quests are converted.
+  - Old XP is turned into levels with the extra XP kept.
+  - Missing values get safe defaults.
+  - Fake or broken values are ignored.
+  - History starts honestly from Version 4 instead of being invented.
+- On top of that, preview features had to be added without ever changing that saved data.
+- This was hard to trust, especially after the Version 3 files unexpectedly reverted. So I built an automated test setup that loads real old saves from each version, checks every value, refreshes the game repeatedly, and confirms nothing is lost or duplicated. It ended with 212 passing checks, and I used Git checkpoints so the working version could always be recovered.
