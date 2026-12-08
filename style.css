@@ -24,6 +24,11 @@
   --gold-accent: #f2c14e;
   --gold-dark: #d99b26;
   --gold-light: #fff3c4;
+
+  /* Extra theme variables (Version 3) */
+  --highlight: #ffffff;   /* light edge inside pixel boxes */
+  --on-gold: #4a3222;     /* text color used on gold backgrounds */
+  --on-accent: #ffffff;   /* text color used on green buttons */
 }
 
 /* Basic Reset */
@@ -47,7 +52,7 @@ body {
 
 /* Main Centered Container */
 .journal-container {
-  max-width: 980px;
+  max-width: 1040px;
   margin: 0 auto;
 }
 
@@ -57,7 +62,7 @@ body {
   border: 4px solid var(--brown-soft);
   box-shadow:
     inset -4px -4px 0px var(--bg-beige-dark),
-    inset 4px 4px 0px #ffffff,
+    inset 4px 4px 0px var(--highlight),
     6px 6px 0px var(--brown-dark);
 }
 
@@ -163,12 +168,18 @@ body {
 /* ==========================================================================
    Notifications (Quest Complete & Level Up)
    ========================================================================== */
+/* Notifications float at the top of the screen so they are visible on every tab */
 .notification-area {
-  min-height: 10px;
-  margin-bottom: 18px;
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(460px, 92vw);
+  z-index: 1000;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  pointer-events: none;
 }
 
 .toast-message {
@@ -187,7 +198,7 @@ body {
 
 .toast-levelup {
   background-color: var(--gold-accent);
-  color: var(--brown-dark);
+  color: var(--on-gold);
   font-size: 1.05rem;
   letter-spacing: 1px;
 }
@@ -232,8 +243,8 @@ body {
 
 .avatar-frame {
   position: relative;
-  width: 156px;
-  height: 156px;
+  width: 184px;
+  height: 212px;
   margin: 0 auto 12px auto;
   background-color: var(--pink-light);
   border: 4px solid var(--brown-soft);
@@ -263,7 +274,16 @@ body {
   color: var(--pink-dark);
 }
 
-.adventurer-sprite {
+/* The layered character (drawn by character.js) */
+.character-preview {
+  width: 168px;
+  line-height: 0;
+}
+
+.character-svg {
+  width: 100%;
+  height: auto;
+  display: block;
   image-rendering: pixelated;
 }
 
@@ -406,7 +426,7 @@ body {
 
 .btn-complete {
   background-color: var(--green-muted);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .btn-complete:hover:not(:disabled) {
@@ -583,3 +603,629 @@ body {
   }
 }
 
+
+/* ==========================================================================
+   Version 2: Quest Board (choose 4 of 8 quests)
+   ========================================================================== */
+
+/* Used by JavaScript to show or hide whole sections */
+.hidden {
+  display: none;
+}
+
+/* Easier-to-read text for instructions and descriptions (no italics) */
+.quest-intro {
+  font-size: 1rem;
+  font-weight: bold;
+  font-style: normal;
+}
+
+.quest-description {
+  font-size: 1rem;
+  font-weight: bold;
+  color: var(--brown-soft);
+}
+
+.selection-bar {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.selection-counter {
+  padding: 6px 16px;
+  background-color: var(--gold-light);
+  border: 3px solid var(--brown-soft);
+  box-shadow: 3px 3px 0px var(--brown-soft);
+  font-weight: bold;
+  font-size: 1.05rem;
+  letter-spacing: 1px;
+}
+
+/* Grid of quest option cards (like missions pinned on an adventure board) */
+.quest-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+/* A quest option card (unselected look) */
+.option-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  font-family: inherit;
+  color: var(--brown-dark);
+  background-color: var(--bg-beige);
+  border: 3px dashed var(--brown-light);
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.option-card > span {
+  display: block;
+}
+
+/* Subtle hover effect */
+.option-card:hover {
+  transform: translateY(-2px);
+  background-color: var(--card-cream);
+  box-shadow: 3px 3px 0px var(--brown-light);
+}
+
+/* Selected card: solid border, green tint, and a checkmark */
+.option-card.selected {
+  background-color: var(--green-pastel);
+  border: 4px solid var(--green-dark);
+  padding: 11px 13px;
+  box-shadow: 4px 4px 0px var(--green-dark);
+}
+
+.option-title-row {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+}
+
+.option-checkbox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  background-color: var(--card-cream);
+  border: 2px solid var(--brown-soft);
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.option-card.selected .option-checkbox {
+  background-color: var(--green-muted);
+  border-color: var(--brown-dark);
+}
+
+.option-title {
+  font-size: 1.05rem;
+  font-weight: bold;
+}
+
+.option-category {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--brown-light);
+}
+
+.option-note {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--green-dark);
+}
+
+.btn-start {
+  display: block;
+  width: 100%;
+  background-color: var(--gold-accent);
+  color: var(--on-gold);
+  font-size: 1rem;
+  padding: 14px;
+}
+
+.btn-start:hover:not(:disabled) {
+  background-color: var(--gold-dark);
+}
+
+.btn-start:disabled {
+  background-color: var(--bg-beige-dark);
+  color: var(--brown-light);
+  border-color: var(--brown-light);
+  box-shadow: 2px 2px 0px var(--brown-light);
+  cursor: not-allowed;
+}
+
+@media (max-width: 780px) {
+  .quest-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Version 3: Navigation, Titles, Achievements, Shop, Wardrobe, Themes
+   ========================================================================== */
+
+/* ---------- Navigation tabs ---------- */
+.main-nav {
+  display: flex;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  background-color: var(--card-cream);
+}
+
+.nav-tab {
+  flex: 1;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 1rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 10px 8px;
+  color: var(--brown-dark);
+  background-color: var(--bg-beige);
+  border: 3px solid var(--brown-soft);
+  box-shadow: 3px 3px 0px var(--brown-soft);
+  cursor: pointer;
+  transition: transform 0.1s ease, background-color 0.1s ease;
+}
+
+.nav-tab:hover {
+  transform: translateY(-2px);
+  background-color: var(--pink-light);
+}
+
+/* The tab you are on */
+.nav-tab.active {
+  background-color: var(--green-muted);
+  color: var(--on-accent);
+  border-color: var(--brown-dark);
+  box-shadow: 1px 1px 0px var(--brown-dark);
+  transform: translate(2px, 2px);
+}
+
+.tab-content {
+  margin-bottom: 8px;
+}
+
+/* ---------- Theme decoration strip (symbols change per theme) ---------- */
+.theme-decoration {
+  text-align: center;
+  letter-spacing: 10px;
+  font-size: 1rem;
+  color: var(--gold-dark);
+  margin-bottom: 14px;
+  min-height: 1.4em;
+}
+
+.theme-decoration::before {
+  content: "✦  ★  ✦  ★  ✦";
+}
+
+/* ---------- Character title ---------- */
+.character-title {
+  display: inline-block;
+  margin: 2px 0 6px 0;
+  padding: 2px 10px;
+  font-size: 0.95rem;
+  font-weight: bold;
+  color: var(--green-dark);
+  background-color: var(--green-pastel);
+  border: 2px solid var(--green-dark);
+}
+
+/* ---------- Achievements ---------- */
+.achievements-panel {
+  margin-top: 24px;
+  padding: 18px 22px;
+}
+
+.achievement-count {
+  text-align: center;
+  font-weight: bold;
+  color: var(--brown-light);
+  margin-bottom: 12px;
+}
+
+.achievement-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.achievement-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background-color: var(--gold-light);
+  border: 3px solid var(--gold-dark);
+  box-shadow: 3px 3px 0px var(--gold-dark);
+}
+
+.achievement-icon-box {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.achievement-icon {
+  width: 100%;
+  height: 100%;
+}
+
+.achievement-name {
+  font-weight: bold;
+  font-size: 0.95rem;
+}
+
+.achievement-description {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--brown-light);
+}
+
+.achievement-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-weight: bold;
+  color: var(--brown-light);
+}
+
+/* ---------- Extra notification colors ---------- */
+.toast-achievement {
+  background-color: var(--gold-light);
+  color: var(--brown-dark);
+  border-color: var(--gold-dark);
+}
+
+.toast-info {
+  background-color: var(--pink-light);
+  color: var(--brown-dark);
+}
+
+/* ---------- Rarity labels and card borders ---------- */
+.rarity-label {
+  display: inline-block;
+  padding: 1px 8px;
+  font-size: 0.78rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: 2px solid var(--brown-soft);
+}
+
+.rarity-common    { background-color: var(--bg-beige-dark); color: var(--brown-dark); }
+.rarity-uncommon  { background-color: #cfe8c8; color: #2f5a2c; border-color: #4f8a49; }
+.rarity-rare      { background-color: #c9def5; color: #1f4a80; border-color: #3d73b5; }
+.rarity-epic      { background-color: #e0cff5; color: #4b2a80; border-color: #7a4fb8; }
+.rarity-legendary { background-color: #ffe08a; color: #6b4300; border-color: #d99b26; }
+
+.rarity-border-common    { border-color: var(--brown-light); }
+.rarity-border-uncommon  { border-color: #4f8a49; }
+.rarity-border-rare      { border-color: #3d73b5; }
+.rarity-border-epic      { border-color: #7a4fb8; }
+.rarity-border-legendary { border-color: #d99b26; box-shadow: 0 0 0 2px #ffe08a, 4px 4px 0px #d99b26; }
+
+/* ---------- Shop ---------- */
+.shop-panel {
+  padding: 20px 24px;
+}
+
+.shop-summary {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.shop-summary-item {
+  padding: 6px 16px;
+  background-color: var(--gold-light);
+  border: 3px solid var(--brown-soft);
+  box-shadow: 3px 3px 0px var(--brown-soft);
+  font-weight: bold;
+}
+
+.shop-section {
+  margin-top: 22px;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.shop-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 10px;
+  text-align: center;
+  background-color: var(--card-cream);
+  border: 3px solid var(--brown-light);
+  box-shadow: 4px 4px 0px var(--brown-light);
+  transition: transform 0.1s ease;
+}
+
+.shop-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Locked items are still visible, just dimmer */
+.shop-card.locked .shop-preview {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+}
+
+.shop-card.owned {
+  background-color: var(--green-pastel);
+}
+
+.shop-preview {
+  width: 96px;
+  height: 112px;
+  line-height: 0;
+  background-color: var(--pink-light);
+  border: 3px solid var(--brown-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.shop-item-name {
+  font-size: 0.95rem;
+  min-height: 2.4em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shop-info {
+  font-size: 0.88rem;
+  font-weight: bold;
+}
+
+.shop-status {
+  font-size: 0.82rem;
+  font-weight: bold;
+  color: var(--brown-light);
+}
+
+.btn-buy {
+  width: 100%;
+  font-size: 0.78rem;
+  padding: 8px 6px;
+  background-color: var(--gold-accent);
+  color: var(--on-gold);
+}
+
+.btn-buy:disabled {
+  background-color: var(--bg-beige-dark);
+  color: var(--brown-light);
+  border-color: var(--brown-light);
+  box-shadow: 2px 2px 0px var(--brown-light);
+  cursor: not-allowed;
+}
+
+.theme-swatches {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  width: 100%;
+}
+
+.theme-swatch {
+  display: block;
+  height: 34px;
+  border: 2px solid var(--brown-soft);
+}
+
+/* ---------- Wardrobe ---------- */
+.wardrobe-layout {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.wardrobe-preview-panel {
+  padding: 20px;
+  position: sticky;
+  top: 12px;
+}
+
+.wardrobe-options-panel {
+  padding: 20px 24px;
+}
+
+.avatar-frame-large {
+  width: 280px;
+  height: 322px;
+}
+
+.character-preview-large {
+  width: 252px;
+}
+
+.wardrobe-section {
+  margin-bottom: 20px;
+}
+
+.wardrobe-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.wardrobe-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100px;
+  padding: 8px 6px;
+  font-family: inherit;
+  color: var(--brown-dark);
+  background-color: var(--bg-beige);
+  border: 3px dashed var(--brown-light);
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.wardrobe-option:hover {
+  transform: translateY(-2px);
+  background-color: var(--card-cream);
+}
+
+/* The item you are wearing */
+.wardrobe-option.equipped {
+  background-color: var(--green-pastel);
+  border: 3px solid var(--green-dark);
+  box-shadow: 3px 3px 0px var(--green-dark);
+}
+
+.wardrobe-picture {
+  display: block;
+  line-height: 0;
+}
+
+.color-swatch {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--brown-dark);
+}
+
+.look-picture {
+  width: 72px;
+  height: 84px;
+  background-color: var(--pink-light);
+  border: 2px solid var(--brown-soft);
+  padding: 2px;
+}
+
+.theme-picture {
+  width: 80px;
+}
+
+.wardrobe-label {
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.equipped-marker {
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: var(--green-dark);
+  min-height: 1em;
+}
+
+.wardrobe-hint {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--brown-light);
+}
+
+/* ==========================================================================
+   Website Themes (the whole site changes by changing CSS variables)
+   Cozy Journal is the default and uses the variables in :root above.
+   ========================================================================== */
+
+/* ---------- Enchanted Forest ---------- */
+body[data-theme="forest"] {
+  --bg-cream: #eef3e0;
+  --bg-beige: #c9d9b8;
+  --bg-beige-dark: #b2c89c;
+  --card-cream: #f4f8ea;
+
+  --brown-dark: #2f3b25;
+  --brown-soft: #4a5c3a;
+  --brown-light: #5f7348;
+
+  --green-muted: #3f6b45;
+  --green-dark: #2d5234;
+  --green-pastel: #d4e6c8;
+
+  --pink-pastel: #e8b8a0;
+  --pink-light: #f3e1d2;
+  --pink-dark: #b5714f;
+
+  --gold-accent: #d9a441;
+  --gold-dark: #b07d28;
+  --gold-light: #f2e3b5;
+
+  --highlight: #ffffff;
+  --on-gold: #3a2a14;
+  --on-accent: #ffffff;
+}
+
+body[data-theme="forest"] .theme-decoration::before {
+  content: "❧  ✿  ❦  ✿  ❧";
+}
+
+/* ---------- Midnight ---------- */
+body[data-theme="midnight"] {
+  --bg-cream: #232a4d;
+  --bg-beige: #161a35;
+  --bg-beige-dark: #2e3665;
+  --card-cream: #2a3158;
+
+  --brown-dark: #ece8ff;
+  --brown-soft: #b7a9e6;
+  --brown-light: #a39acf;
+
+  --green-muted: #6a5db0;
+  --green-dark: #8c7fd0;
+  --green-pastel: #343a6e;
+
+  --pink-pastel: #7a5a9e;
+  --pink-light: #2f3566;
+  --pink-dark: #e0a8d8;
+
+  --gold-accent: #f2d27a;
+  --gold-dark: #e8c262;
+  --gold-light: #3a3a64;
+
+  --highlight: #3c4580;
+  --on-gold: #2a2340;
+  --on-accent: #ffffff;
+}
+
+body[data-theme="midnight"] .theme-decoration::before {
+  content: "✦  ☾  ✧  ★  ✧  ☾  ✦";
+}
+
+/* Keep the Common rarity label readable on the dark theme */
+body[data-theme="midnight"] .rarity-common { color: #1c1930; background-color: #cfc8ee; }
+
+/* ---------- Layout for smaller screens ---------- */
+@media (max-width: 900px) {
+  .wardrobe-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .wardrobe-preview-panel {
+    position: static;
+  }
+}

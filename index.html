@@ -53,6 +53,19 @@
     <!-- Notification Area for Quest Rewards and Level Up Messages -->
     <div id="notification-area" class="notification-area" aria-live="polite"></div>
 
+    <!-- Navigation Bar: switch between the three tabs -->
+    <nav class="main-nav pixel-box" aria-label="Main navigation">
+      <button type="button" id="nav-home" class="nav-tab active">Home</button>
+      <button type="button" id="nav-shop" class="nav-tab">Shop</button>
+      <button type="button" id="nav-wardrobe" class="nav-tab">Wardrobe</button>
+    </nav>
+
+    <!-- Small decorations (stars, leaves...) that change with the theme -->
+    <div class="theme-decoration" aria-hidden="true"></div>
+
+    <!-- ================= HOME TAB ================= -->
+    <div id="tab-home" class="tab-content">
+
     <!-- Main Two-Column RPG Journal Layout -->
     <main class="main-layout">
 
@@ -70,49 +83,12 @@
             <span class="avatar-sparkle top-left" aria-hidden="true">✦</span>
             <span class="avatar-sparkle bottom-right" aria-hidden="true">★</span>
 
-            <!-- Pixel-art Adventurer SVG (16x16 grid) -->
-            <svg class="adventurer-sprite" width="128" height="128" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="Pixel-art Adventurer character">
-              <!-- Hat / Hood (Muted Green & Golden Feather) -->
-              <rect x="5" y="1" width="6" height="1" fill="#4a3222"/>
-              <rect x="4" y="2" width="8" height="1" fill="#557a55"/>
-              <rect x="3" y="3" width="10" height="1" fill="#6b8e6b"/>
-              <rect x="2" y="4" width="12" height="1" fill="#4a3222"/>
-              <rect x="11" y="1" width="2" height="1" fill="#f2c14e"/>
-              <rect x="12" y="2" width="1" height="1" fill="#e6a82e"/>
-
-              <!-- Hair & Face -->
-              <rect x="4" y="5" width="8" height="1" fill="#8b6b4f"/>
-              <rect x="4" y="6" width="1" height="3" fill="#8b6b4f"/>
-              <rect x="11" y="6" width="1" height="3" fill="#8b6b4f"/>
-              <rect x="5" y="6" width="6" height="3" fill="#fce0c8"/>
-              <!-- Eyes -->
-              <rect x="6" y="7" width="1" height="1" fill="#4a3222"/>
-              <rect x="9" y="7" width="1" height="1" fill="#4a3222"/>
-              <!-- Rosy Cheeks (Pastel Pink) -->
-              <rect x="5" y="8" width="1" height="1" fill="#f4b8c4"/>
-              <rect x="10" y="8" width="1" height="1" fill="#f4b8c4"/>
-
-              <!-- Cozy Scarf (Pastel Pink) -->
-              <rect x="4" y="9" width="8" height="1" fill="#f4b8c4"/>
-              <rect x="5" y="10" width="2" height="2" fill="#e89eb0"/>
-
-              <!-- Tunic & Cloak -->
-              <rect x="4" y="10" width="1" height="3" fill="#557a55"/>
-              <rect x="7" y="10" width="5" height="3" fill="#6b8e6b"/>
-              <rect x="3" y="11" width="1" height="2" fill="#fce0c8"/>
-              <rect x="12" y="11" width="1" height="2" fill="#fce0c8"/>
-
-              <!-- Belt & Gold Buckle -->
-              <rect x="4" y="12" width="8" height="1" fill="#5c4033"/>
-              <rect x="7" y="12" width="2" height="1" fill="#f2c14e"/>
-
-              <!-- Boots -->
-              <rect x="5" y="13" width="2" height="2" fill="#4a3222"/>
-              <rect x="9" y="13" width="2" height="2" fill="#4a3222"/>
-            </svg>
+            <!-- The layered pixel-art character is drawn here by character.js -->
+            <div id="home-character-preview" class="character-preview"></div>
           </div>
 
           <h3 class="character-name">Adventurer</h3>
+          <p id="character-title" class="character-title">Adventurer</p>
           <p class="character-level">Level <span id="player-level">1</span></p>
         </div>
 
@@ -120,9 +96,9 @@
         <div class="xp-section">
           <div class="xp-header">
             <span class="xp-label">EXPERIENCE</span>
-            <span class="xp-text"><span id="current-xp">0</span> / <span id="required-xp">100</span> XP</span>
+            <span class="xp-text"><span id="current-xp">0</span> / <span id="required-xp">50</span> XP</span>
           </div>
-          <div class="xp-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="xp-bar-track">
+          <div class="xp-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0" id="xp-bar-track">
             <div id="xp-bar-fill" class="xp-bar-fill"></div>
           </div>
         </div>
@@ -187,12 +163,8 @@
           </div>
         </div>
 
-        <!-- Future Feature Placeholder & Prototype Testing Controls -->
+        <!-- Prototype Testing Controls -->
         <div class="panel-actions">
-          <button type="button" class="pixel-btn btn-shop" disabled title="Future feature">
-            Reward Shop — Coming Soon
-          </button>
-
           <button type="button" id="reset-progress-btn" class="pixel-btn btn-reset">
             Reset Saved Progress (Test)
           </button>
@@ -207,24 +179,106 @@
           <span class="sparkle sparkle-pink" aria-hidden="true">★</span>
         </div>
 
-        <p class="quest-intro">
-          Complete today’s quests to earn XP, coins, and build your adventurer stats!
+        <p id="quest-intro" class="quest-intro">
+          Choose 4 quests from today’s quest board.
         </p>
 
-        <!-- JavaScript fills this container with 3 daily quest cards -->
-        <div id="quest-list" class="quest-list"></div>
+        <!-- QUEST BOARD (selection screen): shown until the player confirms 4 quests -->
+        <div id="selection-area" class="selection-area">
+          <div class="selection-bar">
+            <span id="selection-counter" class="selection-counter">Selected: 0 / 4</span>
+          </div>
+
+          <!-- JavaScript fills this container with 8 quest option cards -->
+          <div id="quest-options" class="quest-options"></div>
+
+          <button type="button" id="start-adventure-btn" class="pixel-btn btn-start" disabled>
+            Start Today’s Adventure
+          </button>
+        </div>
+
+        <!-- DAILY QUESTS (after confirming): JavaScript fills this with the 4 chosen quest cards -->
+        <div id="quest-list" class="quest-list hidden"></div>
       </section>
 
     </main>
 
+    <!-- Achievements (only unlocked ones are shown) -->
+    <section class="achievements-panel pixel-box" aria-labelledby="achievements-heading">
+      <div class="panel-header">
+        <span class="sparkle sparkle-gold" aria-hidden="true">✦</span>
+        <h2 id="achievements-heading" class="panel-title">ACHIEVEMENTS</h2>
+        <span class="sparkle sparkle-gold" aria-hidden="true">✦</span>
+      </div>
+      <p id="achievement-count" class="achievement-count">0 / 8 unlocked</p>
+      <div id="achievement-list" class="achievement-list"></div>
+    </section>
+
+    </div>
+    <!-- ================= END HOME TAB ================= -->
+
+    <!-- ================= SHOP TAB ================= -->
+    <div id="tab-shop" class="tab-content hidden">
+      <section class="shop-panel pixel-box" aria-labelledby="shop-heading">
+        <div class="panel-header">
+          <span class="sparkle sparkle-pink" aria-hidden="true">★</span>
+          <h2 id="shop-heading" class="panel-title">REWARD SHOP</h2>
+          <span class="sparkle sparkle-pink" aria-hidden="true">★</span>
+        </div>
+
+        <div class="shop-summary">
+          <span class="shop-summary-item">Your Coins: <strong id="shop-coins">0</strong></span>
+          <span class="shop-summary-item">Your Level: <strong id="shop-level">1</strong></span>
+        </div>
+        <p class="quest-intro">Spend coins on new looks. Locked items unlock when you reach their level. Bought items can be equipped in the Wardrobe.</p>
+
+        <!-- shop.js fills this with item cards -->
+        <div id="shop-items"></div>
+      </section>
+    </div>
+    <!-- ================= END SHOP TAB ================= -->
+
+    <!-- ================= WARDROBE TAB ================= -->
+    <div id="tab-wardrobe" class="tab-content hidden">
+      <div class="wardrobe-layout">
+        <section class="wardrobe-preview-panel pixel-box" aria-labelledby="wardrobe-heading">
+          <div class="panel-header">
+            <span class="sparkle sparkle-gold" aria-hidden="true">✦</span>
+            <h2 id="wardrobe-heading" class="panel-title">WARDROBE</h2>
+            <span class="sparkle sparkle-gold" aria-hidden="true">✦</span>
+          </div>
+          <div class="character-card">
+            <div class="avatar-frame avatar-frame-large">
+              <div id="wardrobe-character-preview" class="character-preview character-preview-large"></div>
+            </div>
+            <h3 class="character-name">Adventurer</h3>
+            <p id="wardrobe-title" class="character-title">Adventurer</p>
+            <p class="character-level">Level <span id="wardrobe-level">1</span></p>
+          </div>
+        </section>
+
+        <section class="wardrobe-options-panel pixel-box" aria-label="Wardrobe options">
+          <p class="quest-intro">Pick what your adventurer wears. Changes are saved right away.</p>
+          <!-- wardrobe.js fills this with option buttons -->
+          <div id="wardrobe-options"></div>
+        </section>
+      </div>
+    </div>
+    <!-- ================= END WARDROBE TAB ================= -->
+
     <!-- Footer -->
     <footer class="journal-footer">
-      <span>✦ Adventurer’s Personal Quest Journal — Prototype v1 ✦</span>
+      <span>✦ Adventurer’s Personal Quest Journal — Prototype v3 ✦</span>
     </footer>
   </div>
 
   <!-- Load Game Logic -->
+  <!-- Order matters: data first, then character art, then game logic, then shop and wardrobe -->
+  <script src="items.js"></script>
+  <script src="character.js"></script>
   <script src="script.js"></script>
+  <script src="shop.js"></script>
+  <script src="wardrobe.js"></script>
 </body>
 </html>
 
