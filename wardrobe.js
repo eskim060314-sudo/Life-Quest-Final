@@ -28,10 +28,16 @@ const wardrobeSections = [
 // 2. Themes
 // --------------------------------------------------------------------------
 
-// Switches the whole website to the active theme.
+// Switches the whole website to a theme.
 // The colors for each theme are CSS variables in style.css.
+// During a theme preview the PREVIEW theme is shown, but activeTheme
+// (the real, saved theme) is not changed.
 function applyTheme() {
-  document.body.setAttribute("data-theme", activeTheme);
+  if (previewThemeId !== null) {
+    document.body.setAttribute("data-theme", previewThemeId);
+  } else {
+    document.body.setAttribute("data-theme", activeTheme);
+  }
 }
 
 // --------------------------------------------------------------------------
@@ -160,6 +166,7 @@ function equipOption(slot, optionId) {
 
   if (slot === "theme") {
     activeTheme = optionId;
+    stopThemePreview(); // equipping a real theme ends any preview
     applyTheme();
   } else {
     equippedItems[slot] = optionId;

@@ -269,3 +269,140 @@ const shopItems = [
   { id: "midnight-theme", name: "Midnight Theme",         category: "theme", price: 250, requiredLevel: 7, rarity: "Epic", value: "midnight" }
 ];
 
+
+// --------------------------------------------------------------------------
+// 4. Character Title Paths (Version 4)
+// This is the ONE place where title names and stat ranges are written down.
+// getTitleForStats() in script.js and the Title Collection both read it.
+//   min = lowest stat value for the title
+//   max = highest stat value for the title (null means "no upper limit")
+// --------------------------------------------------------------------------
+const titlePaths = [
+  {
+    statCode: "INT",
+    statName: "Intelligence",
+    pathName: "Intelligence Path",
+    tiers: [
+      { name: "Curious Scholar", min: 1,  max: 9 },
+      { name: "Wise Mage",       min: 10, max: 24 },
+      { name: "Grand Sage",      min: 25, max: null }
+    ]
+  },
+  {
+    statCode: "STR",
+    statName: "Strength",
+    pathName: "Strength Path",
+    tiers: [
+      { name: "Brave Traveler",    min: 1,  max: 9 },
+      { name: "Mighty Knight",     min: 10, max: 24 },
+      { name: "Legendary Warrior", min: 25, max: null }
+    ]
+  },
+  {
+    statCode: "DISC",
+    statName: "Discipline",
+    pathName: "Discipline Path",
+    tiers: [
+      { name: "Dedicated Adventurer", min: 1,  max: 9 },
+      { name: "Guardian",             min: 10, max: 24 },
+      { name: "Master of Order",      min: 25, max: null }
+    ]
+  }
+];
+
+// --------------------------------------------------------------------------
+// 5. Small pixel-art icons (8x8) for stats, the journal and decorations
+// They use the same color letters as the achievement icons.
+// --------------------------------------------------------------------------
+const pixelIcons = {
+  INT: [          // book
+    ".OOOOOO.",
+    "OBBBBBBO",
+    "OBWWWBBO",
+    "OBBBBBBO",
+    "OBWWWBBO",
+    "OBBBBBBO",
+    "OWWWWWWO",
+    ".OOOOOO."
+  ],
+  STR: [          // heart
+    "........",
+    ".OO..OO.",
+    "OPPOOPPO",
+    "OPPPPPPO",
+    ".OPPPPO.",
+    "..OPPO..",
+    "...OO...",
+    "........"
+  ],
+  DISC: [         // shield
+    "OOOOOOOO",
+    "OGGGGGGO",
+    "OGGYYGGO",
+    "OGGYYGGO",
+    ".OGGGGO.",
+    ".OGGGGO.",
+    "..OGGO..",
+    "...OO..."
+  ],
+  star: [
+    "...OO...",
+    "..OYYO..",
+    "OOOYYOOO",
+    "OYYYYYYO",
+    ".OYYYYO.",
+    ".OYOOYO.",
+    "OYO..OYO",
+    "OO....OO"
+  ],
+  coin: [
+    "..OOOO..",
+    ".OYYYYO.",
+    "OYYWYYYO",
+    "OYWYYNYO",
+    "OYYYYNYO",
+    "OYYYNNYO",
+    ".OYYYYO.",
+    "..OOOO.."
+  ],
+  crown: [
+    "........",
+    "O..OO..O",
+    "OYOYYOYO",
+    "OYYYYYYO",
+    "OYRYYRYO",
+    "OYYYYYYO",
+    "OOOOOOOO",
+    "........"
+  ],
+  scroll: [
+    ".OOOOOO.",
+    "OWWWWWWO",
+    ".OWNNWO.",
+    ".OWWWWO.",
+    ".OWNNWO.",
+    ".OWWWWO.",
+    "OWWWWWWO",
+    ".OOOOOO."
+  ],
+  trophy: [
+    "OOOOOOOO",
+    "OYYYYYYO",
+    "OYYYYYYO",
+    ".OYYYYO.",
+    "..OYYO..",
+    "...OO...",
+    "..OYYO..",
+    ".OOOOOO."
+  ],
+  lock: [
+    "..OOOO..",
+    ".O....O.",
+    ".O....O.",
+    "OOOOOOOO",
+    "ONNNNNNO",
+    "ONNYYNNO",
+    "ONNNNNNO",
+    "OOOOOOOO"
+  ]
+};

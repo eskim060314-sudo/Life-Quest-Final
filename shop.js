@@ -134,11 +134,30 @@ function createShopCard(item) {
     purchaseItem(item.id);
   });
 
+  // Preview button: ALWAYS available, even for locked or unaffordable items.
+  // Previewing never buys or equips anything (see preview.js).
+  const previewButton = document.createElement("button");
+  previewButton.type = "button";
+  previewButton.className = "pixel-btn btn-preview";
+  previewButton.textContent = "Preview";
+  previewButton.addEventListener("click", function () {
+    previewShopItem(item.id);
+  });
+
+  // Small lock ribbon so locked items look like a goal, not a dead end
+  if (buttonStatus.status === "locked") {
+    const lockRibbon = document.createElement("span");
+    lockRibbon.className = "lock-ribbon";
+    lockRibbon.textContent = "Level " + item.requiredLevel;
+    card.appendChild(lockRibbon);
+  }
+
   card.appendChild(previewBox);
   card.appendChild(nameEl);
   card.appendChild(rarityEl);
   card.appendChild(infoEl);
   card.appendChild(statusEl);
+  card.appendChild(previewButton);
   card.appendChild(buyButton);
 
   return card;
@@ -218,6 +237,9 @@ function purchaseItem(itemId) {
 
   clearNotifications();
   showNotification("Purchased " + item.name + "! -" + item.price + " Coins. Equip it in the Wardrobe.", "reward");
+
+  // Write the purchase in the Growth Timeline (journal.js)
+  addTimelineEvent("purchase", "Purchased " + item.name);
 
   // Collector achievement and other checks
   checkAchievements();

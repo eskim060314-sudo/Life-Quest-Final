@@ -1229,3 +1229,1023 @@ body[data-theme="midnight"] .rarity-common { color: #1c1930; background-color: #
     position: static;
   }
 }
+
+/* ==========================================================================
+   Version 4 (Final): Welcome screen, Progression Guide, Previews,
+   Adventure Journal, decorations and gentle animations
+   ========================================================================== */
+
+/* ---------- Gentle animations ---------- */
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes popIn {
+  0%   { opacity: 0; transform: scale(0.9); }
+  70%  { opacity: 1; transform: scale(1.03); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes goldGlow {
+  0%, 100% { box-shadow: 4px 4px 0px var(--brown-dark); }
+  50%      { box-shadow: 4px 4px 0px var(--brown-dark), 0 0 0 4px var(--gold-light); }
+}
+
+/* Tab switching: each tab fades in when it appears */
+.tab-content:not(.hidden) {
+  animation: fadeSlideIn 0.25s ease;
+}
+
+/* XP bar grows smoothly */
+.xp-bar-fill {
+  transition: width 0.6s ease;
+}
+
+/* Every notification pops in; level-ups and achievements glow a little */
+.toast-message {
+  animation: popIn 0.3s ease;
+}
+
+.toast-levelup,
+.toast-achievement {
+  animation: popIn 0.35s ease, goldGlow 1.2s ease 0.35s 2;
+}
+
+/* Respect people who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  .tab-content:not(.hidden),
+  .toast-message,
+  .toast-levelup,
+  .toast-achievement,
+  .modal-box {
+    animation: none;
+  }
+}
+
+/* ---------- Pixel decorations ---------- */
+.decor-icons {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.header-icons {
+  margin-top: 6px;
+}
+
+.decor-icon {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  line-height: 0;
+}
+
+.decor-icon svg,
+.title-icon svg,
+.journal-icon svg,
+.overview-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---------- Header settings button ---------- */
+.btn-settings {
+  background-color: var(--card-cream);
+  color: var(--brown-dark);
+  font-size: 0.8rem;
+  padding: 8px 12px;
+}
+
+.btn-settings:hover:not(:disabled) {
+  background-color: var(--pink-light);
+}
+
+/* ---------- Welcome screen ---------- */
+.welcome-screen {
+  min-height: calc(100vh - 48px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.welcome-box {
+  width: min(520px, 100%);
+  padding: 28px 32px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  animation: popIn 0.4s ease;
+}
+
+.welcome-title {
+  font-size: 2.4rem;
+}
+
+.welcome-intro {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: var(--brown-dark);
+}
+
+.welcome-text {
+  font-size: 1rem;
+  font-weight: bold;
+  color: var(--brown-light);
+}
+
+.welcome-art {
+  position: relative;
+  width: 168px;
+  padding: 12px;
+  background-color: var(--pink-light);
+  border: 4px solid var(--brown-soft);
+  box-shadow: 4px 4px 0px var(--brown-light);
+  margin: 6px 0;
+}
+
+.welcome-art .character-preview {
+  width: 140px;
+  margin: 0 auto;
+}
+
+.welcome-returning {
+  padding: 8px 12px;
+  background-color: var(--green-pastel);
+  border: 2px solid var(--green-dark);
+  font-weight: bold;
+}
+
+.welcome-label {
+  display: block;
+  font-weight: bold;
+  margin-top: 4px;
+}
+
+.pixel-input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: bold;
+  padding: 10px 12px;
+  color: var(--brown-dark);
+  background-color: var(--card-cream);
+  border: 3px solid var(--brown-soft);
+  box-shadow: inset 3px 3px 0px var(--bg-beige-dark);
+}
+
+.pixel-input:focus {
+  outline: 3px solid var(--gold-accent);
+  outline-offset: 1px;
+}
+
+.form-error {
+  min-height: 1.3em;
+  color: #c0405a;
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+body[data-theme="midnight"] .form-error {
+  color: #ffb3c4;
+}
+
+/* ---------- Character panel: View Progression + milestone ---------- */
+.btn-progression {
+  width: 100%;
+  margin-top: 10px;
+  background-color: var(--gold-accent);
+  color: var(--on-gold);
+  font-size: 0.85rem;
+}
+
+.btn-progression:hover:not(:disabled) {
+  background-color: var(--gold-dark);
+}
+
+.milestone-box {
+  margin-bottom: 20px;
+  padding: 12px;
+  background-color: var(--gold-light);
+  border: 3px dashed var(--gold-dark);
+}
+
+.milestone-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.milestone-title {
+  font-weight: bold;
+  font-size: 0.95rem;
+  color: var(--brown-dark);
+}
+
+.milestone-xp {
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: var(--brown-light);
+}
+
+.milestone-text {
+  margin: 6px 0;
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: var(--brown-soft);
+}
+
+/* A button that looks like a text link */
+.link-btn {
+  background: none;
+  border: none;
+  padding: 2px 0;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 0.85rem;
+  color: var(--green-dark);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-btn:hover {
+  color: var(--pink-dark);
+}
+
+.center-row {
+  text-align: center;
+  margin-top: 12px;
+}
+
+/* ---------- Pop-up windows (modals) ---------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background-color: rgba(40, 28, 20, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-box {
+  position: relative;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 22px;
+  animation: popIn 0.25s ease;
+}
+
+.modal-large  { width: min(980px, 100%); }
+.modal-medium { width: min(560px, 100%); overflow-y: auto; }
+.modal-small  { width: min(400px, 100%); gap: 8px; }
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.modal-subtitle {
+  font-weight: bold;
+  color: var(--brown-light);
+  margin: 4px 0 10px 0;
+}
+
+.modal-scroll {
+  overflow-y: auto;
+  padding-right: 6px;
+  margin-top: 10px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.btn-close {
+  background-color: var(--card-cream);
+  color: var(--brown-dark);
+  font-size: 0.8rem;
+}
+
+.btn-close:hover:not(:disabled) {
+  background-color: var(--pink-light);
+}
+
+/* ---------- Progression Guide tabs ---------- */
+.guide-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.guide-tab {
+  flex: 1;
+  min-width: 150px;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 0.9rem;
+  padding: 8px;
+  color: var(--brown-dark);
+  background-color: var(--bg-beige);
+  border: 3px solid var(--brown-soft);
+  cursor: pointer;
+}
+
+.guide-tab:hover {
+  background-color: var(--pink-light);
+}
+
+.guide-tab.active {
+  background-color: var(--green-muted);
+  color: var(--on-accent);
+  border-color: var(--brown-dark);
+}
+
+.guide-section:not(.hidden) {
+  animation: fadeSlideIn 0.2s ease;
+}
+
+.guide-explain {
+  font-size: 0.92rem;
+  font-weight: bold;
+  color: var(--brown-soft);
+  margin-bottom: 12px;
+}
+
+/* ---------- Level Roadmap ---------- */
+.roadmap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.roadmap-level {
+  display: flex;
+  gap: 14px;
+  padding-bottom: 14px;
+  position: relative;
+}
+
+/* The line connecting the level badges */
+.roadmap-level::before {
+  content: "";
+  position: absolute;
+  left: 21px;
+  top: 44px;
+  bottom: 0;
+  width: 4px;
+  background-color: var(--bg-beige-dark);
+}
+
+.roadmap-level.completed::before {
+  background-color: var(--green-muted);
+}
+
+.roadmap-badge {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 1.1rem;
+  color: var(--brown-light);
+  background-color: var(--bg-beige);
+  border: 3px solid var(--brown-light);
+  z-index: 1;
+}
+
+.roadmap-level.completed .roadmap-badge {
+  background-color: var(--green-muted);
+  color: var(--on-accent);
+  border-color: var(--green-dark);
+}
+
+.roadmap-level.current .roadmap-badge {
+  background-color: var(--gold-accent);
+  color: var(--on-gold);
+  border-color: var(--brown-dark);
+  box-shadow: 0 0 0 4px var(--gold-light);
+}
+
+.roadmap-details {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  background-color: var(--card-cream);
+  border: 3px solid var(--bg-beige-dark);
+}
+
+.roadmap-level.current .roadmap-details {
+  border-color: var(--gold-dark);
+  background-color: var(--gold-light);
+}
+
+.roadmap-level.completed .roadmap-details {
+  border-color: var(--green-muted);
+}
+
+.roadmap-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+  font-size: 1rem;
+  margin-bottom: 6px;
+}
+
+.roadmap-status {
+  font-size: 0.8rem;
+  padding: 1px 8px;
+  border: 2px solid var(--brown-soft);
+  background-color: var(--bg-cream);
+}
+
+.roadmap-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.roadmap-item {
+  width: 128px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px;
+  text-align: center;
+  background-color: var(--bg-cream);
+  border: 3px solid var(--brown-light);
+}
+
+.roadmap-item-preview {
+  width: 64px;
+  height: 74px;
+  line-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--pink-light);
+  border: 2px solid var(--brown-soft);
+  padding: 2px;
+}
+
+.roadmap-item-name {
+  font-size: 0.8rem;
+  font-weight: bold;
+  line-height: 1.2;
+}
+
+.roadmap-item-status {
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: var(--brown-light);
+}
+
+.roadmap-note,
+.roadmap-achievement {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--brown-light);
+}
+
+.roadmap-achievement {
+  margin-top: 6px;
+  color: var(--gold-dark);
+}
+
+.roadmap-beyond {
+  margin-top: 4px;
+  padding: 10px 12px;
+  font-weight: bold;
+  text-align: center;
+  background-color: var(--green-pastel);
+  border: 3px dashed var(--green-dark);
+}
+
+/* ---------- Title collection ---------- */
+.title-collection {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.title-path-heading {
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+  color: var(--brown-soft);
+}
+
+.title-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  margin-bottom: 10px;
+  background-color: var(--card-cream);
+  border: 3px solid var(--bg-beige-dark);
+}
+
+.title-card.locked {
+  opacity: 0.85;
+}
+
+.title-card.met,
+.title-card.passed {
+  border-color: var(--green-muted);
+}
+
+/* The title the player has right now */
+.title-card.active {
+  background-color: var(--gold-light);
+  border: 3px solid var(--gold-dark);
+  box-shadow: 3px 3px 0px var(--gold-dark);
+}
+
+.title-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.title-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.title-name {
+  font-weight: bold;
+  font-size: 0.95rem;
+}
+
+.title-requirement,
+.title-progress-text,
+.title-status {
+  font-size: 0.82rem;
+  font-weight: bold;
+  color: var(--brown-light);
+}
+
+.title-card.active .title-status {
+  color: var(--brown-dark);
+}
+
+/* ---------- Small progress bars (titles and achievements) ---------- */
+.mini-progress-track {
+  width: 100%;
+  height: 10px;
+  background-color: var(--bg-beige);
+  border: 2px solid var(--brown-soft);
+  overflow: hidden;
+}
+
+.mini-progress-fill {
+  height: 100%;
+  background-color: var(--green-muted);
+  transition: width 0.6s ease;
+}
+
+/* ---------- Title simulator ---------- */
+.simulator-box {
+  margin-top: 8px;
+  padding: 14px 16px;
+  background-color: var(--pink-light);
+  border: 3px dashed var(--pink-dark);
+}
+
+.simulator-row {
+  display: grid;
+  grid-template-columns: 50px 1fr 40px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.simulator-label,
+.simulator-value {
+  font-weight: bold;
+}
+
+.simulator-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--green-muted);
+}
+
+.simulator-result {
+  margin: 10px 0;
+  font-size: 1.05rem;
+  font-weight: bold;
+}
+
+/* ---------- Achievement collection ---------- */
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.collection-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border: 3px solid var(--brown-light);
+  background-color: var(--card-cream);
+}
+
+/* Locked: a little muted, but still easy to read */
+.collection-card.locked .achievement-icon-box {
+  opacity: 0.5;
+  filter: grayscale(0.7);
+}
+
+.collection-card.locked {
+  border-style: dashed;
+}
+
+/* Unlocked: golden and decorative */
+.collection-card.unlocked {
+  background-color: var(--gold-light);
+  border: 3px solid var(--gold-dark);
+  box-shadow: 3px 3px 0px var(--gold-dark);
+}
+
+.collection-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.collection-progress-text {
+  font-size: 0.82rem;
+  font-weight: bold;
+}
+
+.collection-badge {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: bold;
+  padding: 2px 6px;
+  border: 2px solid var(--brown-soft);
+  background-color: var(--bg-beige);
+}
+
+.collection-card.unlocked .collection-badge {
+  background-color: var(--gold-accent);
+  color: var(--on-gold);
+  border-color: var(--gold-dark);
+}
+
+/* ---------- Shop: Preview button and desirable locked items ---------- */
+.shop-card {
+  position: relative;
+}
+
+.shop-card.locked .shop-preview {
+  opacity: 0.8;
+  filter: none;
+}
+
+.lock-ribbon {
+  position: absolute;
+  top: 8px;
+  right: -4px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: bold;
+  color: var(--on-gold);
+  background-color: var(--gold-accent);
+  border: 2px solid var(--brown-dark);
+}
+
+.btn-preview {
+  width: 100%;
+  font-size: 0.78rem;
+  padding: 7px 6px;
+  background-color: var(--pink-light);
+  color: var(--brown-dark);
+}
+
+.btn-preview:hover:not(:disabled) {
+  background-color: var(--pink-pastel);
+}
+
+/* ---------- Item preview window ---------- */
+.preview-only-label {
+  align-self: center;
+  padding: 4px 12px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: var(--on-gold);
+  background-color: var(--gold-accent);
+  border: 2px solid var(--brown-dark);
+  margin-bottom: 8px;
+}
+
+#preview-item-name {
+  text-align: center;
+}
+
+.preview-compare {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.preview-side {
+  text-align: center;
+}
+
+.preview-caption {
+  font-weight: bold;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+  color: var(--brown-light);
+}
+
+.preview-frame {
+  width: 170px;
+  height: 196px;
+  margin: 0 auto;
+}
+
+.preview-frame .character-preview {
+  width: 150px;
+}
+
+.preview-frame-new {
+  border-color: var(--gold-dark);
+  box-shadow: inset 0 0 0 4px var(--bg-cream), 4px 4px 0px var(--gold-dark);
+}
+
+.preview-frame-new .character-preview {
+  animation: fadeSlideIn 0.3s ease;
+}
+
+.preview-arrow {
+  font-size: 1.6rem;
+  font-weight: bold;
+  color: var(--gold-dark);
+}
+
+.preview-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 14px;
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+.detail-label {
+  color: var(--brown-light);
+  margin-right: 4px;
+}
+
+.preview-availability {
+  margin-top: 8px;
+  text-align: center;
+  font-weight: bold;
+}
+
+/* ---------- Theme preview banner ---------- */
+.theme-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(900px, 94vw);
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  background-color: var(--card-cream);
+  border: 4px solid var(--brown-dark);
+  box-shadow: 6px 6px 0px var(--brown-dark);
+  animation: fadeSlideIn 0.25s ease;
+}
+
+.theme-banner-mode {
+  padding: 3px 8px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: var(--on-gold);
+  background-color: var(--gold-accent);
+  border: 2px solid var(--brown-dark);
+}
+
+.theme-banner-text {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+
+.theme-banner-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.theme-banner-buttons .pixel-btn {
+  width: auto;
+  font-size: 0.78rem;
+}
+
+/* ---------- Adventure Journal ---------- */
+.journal-panel {
+  padding: 20px 24px;
+  /* A faint lined-paper look, like a diary */
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 31px,
+    var(--bg-beige-dark) 31px,
+    var(--bg-beige-dark) 32px
+  );
+}
+
+.journal-section-title {
+  display: inline-block;
+  margin: 18px 0 10px 0;
+  padding: 3px 12px;
+  font-size: 1rem;
+  letter-spacing: 1px;
+  background-color: var(--pink-light);
+  border: 3px solid var(--brown-soft);
+  box-shadow: 3px 3px 0px var(--brown-soft);
+}
+
+.journal-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.overview-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px;
+  text-align: center;
+  background-color: var(--card-cream);
+  border: 3px solid var(--brown-light);
+}
+
+.overview-icon {
+  width: 22px;
+  height: 22px;
+  line-height: 0;
+}
+
+.overview-value {
+  font-weight: bold;
+  font-size: 1.05rem;
+  word-break: break-word;
+}
+
+.overview-label {
+  font-size: 0.78rem;
+  font-weight: bold;
+  color: var(--brown-light);
+}
+
+.journal-note {
+  margin-top: 10px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--brown-soft);
+  background-color: var(--card-cream);
+  border: 2px dashed var(--brown-light);
+}
+
+.journal-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.journal-page {
+  min-width: 0;
+}
+
+.journal-day {
+  margin-bottom: 14px;
+}
+
+.journal-date {
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+  color: var(--pink-dark);
+  border-bottom: 2px dashed var(--brown-light);
+}
+
+.journal-entry,
+.timeline-entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  background-color: var(--card-cream);
+  border: 2px solid var(--bg-beige-dark);
+  border-left: 5px solid var(--green-muted);
+}
+
+.timeline-entry {
+  flex-wrap: wrap;
+}
+
+.timeline-level       { border-left-color: var(--gold-dark); }
+.timeline-title       { border-left-color: var(--green-dark); }
+.timeline-achievement { border-left-color: var(--gold-accent); }
+.timeline-purchase    { border-left-color: var(--pink-dark); }
+
+.journal-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.journal-entry-title {
+  font-weight: bold;
+  font-size: 0.92rem;
+}
+
+.journal-entry-rewards,
+.timeline-date {
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: var(--brown-light);
+}
+
+.timeline-description {
+  flex: 1 1 200px;
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+.journal-empty {
+  padding: 12px;
+  font-weight: bold;
+  color: var(--brown-light);
+  background-color: var(--card-cream);
+  border: 2px dashed var(--brown-light);
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 900px) {
+  .title-collection,
+  .journal-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .main-nav {
+    flex-wrap: wrap;
+  }
+
+  .nav-tab {
+    min-width: 40%;
+  }
+}
+
+@media (max-width: 560px) {
+  .preview-compare {
+    flex-direction: column;
+  }
+
+  .preview-arrow {
+    transform: rotate(90deg);
+  }
+}

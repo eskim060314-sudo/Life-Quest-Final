@@ -7,8 +7,32 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Main Journal Container -->
-  <div class="journal-container">
+  <!-- ================= WELCOME SCREEN (first visit / after reset) ================= -->
+  <div id="welcome-screen" class="welcome-screen hidden">
+    <div class="welcome-box pixel-box">
+      <div id="welcome-icons" class="decor-icons" aria-hidden="true"></div>
+      <h1 class="game-title welcome-title">LIFE QUEST</h1>
+      <p class="welcome-intro">Every great adventure begins with a small step.</p>
+      <p class="welcome-text">Complete real-life quests, grow your character, and create your own story.</p>
+
+      <div class="welcome-art">
+        <span class="avatar-sparkle top-left" aria-hidden="true">✦</span>
+        <span class="avatar-sparkle bottom-right" aria-hidden="true">★</span>
+        <div id="welcome-character" class="character-preview"></div>
+      </div>
+
+      <p id="welcome-returning" class="welcome-returning hidden"></p>
+
+      <label for="welcome-nickname" class="welcome-label">What should we call you, adventurer?</label>
+      <input id="welcome-nickname" class="pixel-input" type="text" maxlength="20" placeholder="Your nickname (max 20 characters)" autocomplete="off">
+      <p id="welcome-error" class="form-error" aria-live="polite"></p>
+
+      <button type="button" id="welcome-start-btn" class="pixel-btn btn-start">Start Your Adventure</button>
+    </div>
+  </div>
+
+  <!-- Main Journal Container (the game) -->
+  <div id="app-container" class="journal-container">
 
     <!-- Header Section: Title, Subtitle, Date, and Coin Balance -->
     <header class="rpg-header pixel-box">
@@ -20,6 +44,7 @@
       <div class="header-title-group">
         <h1 class="game-title">LIFE QUEST</h1>
         <p class="game-subtitle">“Make your everyday life an adventure.”</p>
+        <div id="header-icons" class="decor-icons header-icons" aria-hidden="true"></div>
       </div>
 
       <div class="header-status-group">
@@ -47,17 +72,20 @@
           <span class="badge-label">COINS</span>
           <span id="coin-balance" class="badge-value">0</span>
         </div>
+
+        <button type="button" id="settings-btn" class="pixel-btn btn-settings" title="Change your nickname">⚙ Settings</button>
       </div>
     </header>
 
     <!-- Notification Area for Quest Rewards and Level Up Messages -->
     <div id="notification-area" class="notification-area" aria-live="polite"></div>
 
-    <!-- Navigation Bar: switch between the three tabs -->
+    <!-- Navigation Bar: switch between the four tabs -->
     <nav class="main-nav pixel-box" aria-label="Main navigation">
       <button type="button" id="nav-home" class="nav-tab active">Home</button>
       <button type="button" id="nav-shop" class="nav-tab">Shop</button>
       <button type="button" id="nav-wardrobe" class="nav-tab">Wardrobe</button>
+      <button type="button" id="nav-journal" class="nav-tab">Adventure Journal</button>
     </nav>
 
     <!-- Small decorations (stars, leaves...) that change with the theme -->
@@ -87,7 +115,7 @@
             <div id="home-character-preview" class="character-preview"></div>
           </div>
 
-          <h3 class="character-name">Adventurer</h3>
+          <h3 id="home-nickname" class="character-name">Adventurer</h3>
           <p id="character-title" class="character-title">Adventurer</p>
           <p class="character-level">Level <span id="player-level">1</span></p>
         </div>
@@ -101,6 +129,17 @@
           <div class="xp-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0" id="xp-bar-track">
             <div id="xp-bar-fill" class="xp-bar-fill"></div>
           </div>
+          <button type="button" id="view-progression-btn" class="pixel-btn btn-progression">★ View Progression</button>
+        </div>
+
+        <!-- Next reward milestone (progression.js fills this in) -->
+        <div class="milestone-box">
+          <div class="milestone-top">
+            <span id="milestone-title" class="milestone-title">Next Milestone</span>
+            <span id="milestone-xp" class="milestone-xp"></span>
+          </div>
+          <p id="milestone-text" class="milestone-text"></p>
+          <button type="button" id="milestone-roadmap-btn" class="link-btn">See the full roadmap →</button>
         </div>
 
         <!-- Character Stats Section -->
@@ -210,8 +249,11 @@
         <h2 id="achievements-heading" class="panel-title">ACHIEVEMENTS</h2>
         <span class="sparkle sparkle-gold" aria-hidden="true">✦</span>
       </div>
-      <p id="achievement-count" class="achievement-count">0 / 8 unlocked</p>
+      <p id="achievement-count" class="achievement-count">Achievements: 0 / 8</p>
       <div id="achievement-list" class="achievement-list"></div>
+      <div class="center-row">
+        <button type="button" id="home-collection-btn" class="link-btn">See all achievements and your progress in the Adventure Journal →</button>
+      </div>
     </section>
 
     </div>
@@ -230,7 +272,7 @@
           <span class="shop-summary-item">Your Coins: <strong id="shop-coins">0</strong></span>
           <span class="shop-summary-item">Your Level: <strong id="shop-level">1</strong></span>
         </div>
-        <p class="quest-intro">Spend coins on new looks. Locked items unlock when you reach their level. Bought items can be equipped in the Wardrobe.</p>
+        <p class="quest-intro">Spend coins on new looks. Press Preview to try any item on your character, even locked ones. Bought items can be equipped in the Wardrobe.</p>
 
         <!-- shop.js fills this with item cards -->
         <div id="shop-items"></div>
@@ -251,7 +293,7 @@
             <div class="avatar-frame avatar-frame-large">
               <div id="wardrobe-character-preview" class="character-preview character-preview-large"></div>
             </div>
-            <h3 class="character-name">Adventurer</h3>
+            <h3 id="wardrobe-nickname" class="character-name">Adventurer</h3>
             <p id="wardrobe-title" class="character-title">Adventurer</p>
             <p class="character-level">Level <span id="wardrobe-level">1</span></p>
           </div>
@@ -266,19 +308,184 @@
     </div>
     <!-- ================= END WARDROBE TAB ================= -->
 
+    <!-- ================= ADVENTURE JOURNAL TAB ================= -->
+    <div id="tab-journal" class="tab-content hidden">
+      <section class="journal-panel pixel-box" aria-labelledby="journal-heading">
+        <div class="panel-header">
+          <span class="sparkle sparkle-gold" aria-hidden="true">✦</span>
+          <h2 id="journal-heading" class="panel-title">ADVENTURE JOURNAL</h2>
+          <span class="sparkle sparkle-gold" aria-hidden="true">✦</span>
+        </div>
+
+        <!-- Adventure Overview -->
+        <h3 class="journal-section-title">Adventure Overview</h3>
+        <div id="journal-overview" class="journal-overview"></div>
+        <p id="journal-tracking-note" class="journal-note"></p>
+
+        <div class="journal-columns">
+          <!-- Quest History -->
+          <div class="journal-page">
+            <h3 class="journal-section-title">Quest History</h3>
+            <div id="journal-quest-history"></div>
+          </div>
+
+          <!-- Growth Timeline -->
+          <div class="journal-page">
+            <h3 class="journal-section-title">Growth Timeline</h3>
+            <div id="journal-timeline"></div>
+          </div>
+        </div>
+
+        <!-- Achievement Collection -->
+        <h3 class="journal-section-title">Achievement Collection</h3>
+        <p id="journal-achievement-count" class="achievement-count">Achievements: 0 / 8</p>
+        <div id="journal-achievement-list" class="collection-grid"></div>
+      </section>
+    </div>
+    <!-- ================= END ADVENTURE JOURNAL TAB ================= -->
+
     <!-- Footer -->
     <footer class="journal-footer">
-      <span>✦ Adventurer’s Personal Quest Journal — Prototype v3 ✦</span>
+      <span>✦ Adventurer’s Personal Quest Journal — Life Quest v4 (Final Version) ✦</span>
     </footer>
   </div>
 
+  <!-- ================= PROGRESSION GUIDE (pop-up) ================= -->
+  <div id="progression-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="progression-heading">
+    <div class="modal-box modal-large pixel-box">
+      <div class="modal-header">
+        <h2 id="progression-heading" class="panel-title">★ PROGRESSION GUIDE ★</h2>
+        <button type="button" id="close-progression-btn" class="pixel-btn btn-close" aria-label="Close the progression guide">✕ Close</button>
+      </div>
+      <p class="modal-subtitle">You are Level <strong id="guide-level">1</strong>. See what lies ahead on your adventure.</p>
+
+      <div class="guide-tabs">
+        <button type="button" id="guide-tab-roadmap" class="guide-tab active">Level Roadmap</button>
+        <button type="button" id="guide-tab-titles" class="guide-tab">Character Titles</button>
+        <button type="button" id="guide-tab-achievements" class="guide-tab">Achievements</button>
+      </div>
+
+      <div class="modal-scroll">
+        <!-- Level Roadmap -->
+        <section id="guide-roadmap" class="guide-section">
+          <div id="roadmap-list" class="roadmap-list"></div>
+        </section>
+
+        <!-- Character Titles -->
+        <section id="guide-titles" class="guide-section hidden">
+          <p class="guide-explain">
+            Your current title: <strong id="guide-current-title">Adventurer</strong>.
+            A title is only active when its stat is your <strong>highest</strong> stat.
+            If two or more stats are tied for the highest value (or all stats are 0), your title is <strong>Adventurer</strong>.
+            Titles are not permanent: they change whenever your stats change.
+          </p>
+          <div id="title-collection" class="title-collection"></div>
+
+          <!-- Title simulator -->
+          <div class="simulator-box">
+            <h3 class="section-subheading">Preview Your Future Title</h3>
+            <p class="guide-explain">Move the sliders to try different stats. These preview values do <strong>not</strong> change your real character and are never saved.</p>
+            <div class="simulator-row">
+              <label for="sim-int" class="simulator-label">INT</label>
+              <input id="sim-int" type="range" min="0" max="40" value="0">
+              <span id="sim-int-value" class="simulator-value">0</span>
+            </div>
+            <div class="simulator-row">
+              <label for="sim-str" class="simulator-label">STR</label>
+              <input id="sim-str" type="range" min="0" max="40" value="0">
+              <span id="sim-str-value" class="simulator-value">0</span>
+            </div>
+            <div class="simulator-row">
+              <label for="sim-disc" class="simulator-label">DISC</label>
+              <input id="sim-disc" type="range" min="0" max="40" value="0">
+              <span id="sim-disc-value" class="simulator-value">0</span>
+            </div>
+            <p class="simulator-result">Preview Title: <strong id="sim-result">Adventurer</strong></p>
+            <button type="button" id="sim-reset-btn" class="pixel-btn btn-reset">Reset to My Real Stats</button>
+          </div>
+        </section>
+
+        <!-- Achievements -->
+        <section id="guide-achievements" class="guide-section hidden">
+          <p id="guide-achievement-count" class="achievement-count">Achievements: 0 / 8</p>
+          <div id="guide-achievement-list" class="collection-grid"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ITEM PREVIEW (pop-up) ================= -->
+  <div id="item-preview-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="preview-item-name">
+    <div class="modal-box modal-medium pixel-box">
+      <p class="preview-only-label">Preview Only — Item Not Equipped</p>
+      <h2 id="preview-item-name" class="panel-title">Item</h2>
+
+      <div class="preview-compare">
+        <div class="preview-side">
+          <div class="preview-caption">Your Current Look</div>
+          <div class="avatar-frame preview-frame"><div id="preview-current" class="character-preview"></div></div>
+        </div>
+        <div class="preview-arrow" aria-hidden="true">→</div>
+        <div class="preview-side">
+          <div class="preview-caption">With This Item</div>
+          <div class="avatar-frame preview-frame preview-frame-new"><div id="preview-new" class="character-preview"></div></div>
+        </div>
+      </div>
+
+      <div class="preview-details">
+        <div><span class="detail-label">Rarity</span> <span id="preview-item-rarity" class="rarity-label">Common</span></div>
+        <div><span class="detail-label">Price</span> <span id="preview-item-price">0 Coins</span></div>
+        <div><span class="detail-label">Required</span> <span id="preview-item-level">Level 1</span></div>
+        <div><span class="detail-label">Status</span> <span id="preview-item-owned">Not owned</span></div>
+      </div>
+      <p id="preview-item-availability" class="preview-availability"></p>
+
+      <div class="modal-actions">
+        <button type="button" id="preview-buy-btn" class="pixel-btn btn-buy">Purchase</button>
+        <button type="button" id="preview-close-btn" class="pixel-btn btn-close">Close Preview</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SETTINGS (pop-up) ================= -->
+  <div id="settings-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-heading">
+    <div class="modal-box modal-small pixel-box">
+      <h2 id="settings-heading" class="panel-title">⚙ SETTINGS</h2>
+      <label for="settings-nickname" class="welcome-label">Nickname</label>
+      <input id="settings-nickname" class="pixel-input" type="text" maxlength="20" autocomplete="off">
+      <p id="settings-error" class="form-error" aria-live="polite"></p>
+      <div class="modal-actions">
+        <button type="button" id="settings-save-btn" class="pixel-btn btn-complete">Save Nickname</button>
+        <button type="button" id="settings-cancel-btn" class="pixel-btn btn-close">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= THEME PREVIEW BANNER ================= -->
+  <div id="theme-preview-banner" class="theme-banner hidden" role="status">
+    <span class="theme-banner-mode">PREVIEW MODE</span>
+    <div class="theme-banner-text">
+      <strong id="theme-banner-name">Previewing: Theme</strong>
+      <span id="theme-banner-details"></span>
+    </div>
+    <div class="theme-banner-buttons">
+      <button type="button" id="theme-banner-buy-btn" class="pixel-btn btn-buy">Purchase</button>
+      <button type="button" id="theme-banner-equip-btn" class="pixel-btn btn-complete hidden">Equip This Theme</button>
+      <button type="button" id="theme-banner-exit-btn" class="pixel-btn btn-close">Exit Preview</button>
+    </div>
+  </div>
+
   <!-- Load Game Logic -->
-  <!-- Order matters: data first, then character art, then game logic, then shop and wardrobe -->
+  <!-- Order matters: data first, then character art, then game logic, then the feature files -->
   <script src="items.js"></script>
   <script src="character.js"></script>
   <script src="script.js"></script>
   <script src="shop.js"></script>
   <script src="wardrobe.js"></script>
+  <script src="progression.js"></script>
+  <script src="preview.js"></script>
+  <script src="journal.js"></script>
+  <script src="welcome.js"></script>
 </body>
 </html>
 

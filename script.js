@@ -215,6 +215,29 @@ let totalQuestsCompleted = 0;           // every quest ever completed
 let totalItemsPurchased = 0;            // every shop item ever bought
 
 // --------------------------------------------------------------------------
+// 2d. Version 4 Variables: player profile and Adventure Journal history
+// --------------------------------------------------------------------------
+const MAX_NICKNAME_LENGTH = 20;
+
+let playerNickname = "";        // chosen on the welcome screen ("" = not chosen yet)
+let questHistory = [];          // quests completed since Version 4: { date, title, xp, coins, statCategory, statReward }
+let growthTimeline = [];        // milestones: { date, type, description }
+let totalXPEarned = 0;          // all XP earned since tracking started
+let totalCoinsEarned = 0;       // all coins earned (NOT the same as the coins you can spend)
+let activeDates = [];           // dates (YYYY-MM-DD) when at least one quest was completed
+let trackingStartDate = "";     // the date history tracking began
+let hasFullHistory = true;      // false for players who started before Version 4
+
+// --------------------------------------------------------------------------
+// 2e. TEMPORARY PREVIEW STATE (never saved to localStorage!)
+// These variables are only for "try before you buy" features.
+// The real game state above is never changed by a preview.
+// --------------------------------------------------------------------------
+let previewItemId = null;    // shop item shown in the Item Preview window (null = closed)
+let previewThemeId = null;   // theme shown on the website during a theme preview (null = no preview)
+let previewTitleStats = { INT: 0, STR: 0, DISC: 0 };  // values used by the title simulator
+
+// --------------------------------------------------------------------------
 // 3. Date Helper Functions
 // --------------------------------------------------------------------------
 
@@ -366,32 +389,33 @@ function isOptionAvailable(slot, optionId) {
 // 6. Character Titles, Level Progression, and Achievements
 // --------------------------------------------------------------------------
 
-// Works out the character title from the highest stat.
-// Uses simple if / else if statements.
-function getCharacterTitle() {
+// Works out the title for ANY three stat values.
+// The real character AND the title simulator both use this function,
+// so there is only one set of title rules.
+function getTitleForStats(intValue, strValue, discValue) {
   // Step 1: find the highest stat value
-  let highestValue = statIntelligence;
-  if (statStrength > highestValue) {
-    highestValue = statStrength;
+  let highestValue = intValue;
+  if (strValue > highestValue) {
+    highestValue = strValue;
   }
-  if (statDiscipline > highestValue) {
-    highestValue = statDiscipline;
+  if (discValue > highestValue) {
+    highestValue = discValue;
   }
 
   // New players with all zero stats are just "Adventurer"
-  if (highestValue === 0) {
+  if (highestValue <= 0) {
     return "Adventurer";
   }
 
   // Step 2: count how many stats share the highest value
   let numberTied = 0;
-  if (statIntelligence === highestValue) {
+  if (intValue === highestValue) {
     numberTied = numberTied + 1;
   }
-  if (statStrength === highestValue) {
+  if (strValue === highestValue) {
     numberTied = numberTied + 1;
   }
-  if (statDiscipline === highestValue) {
+  if (discValue === highestValue) {
     numberTied = numberTied + 1;
   }
 
@@ -400,32 +424,41 @@ function getCharacterTitle() {
     return "Adventurer";
   }
 
-  // Step 3: pick the title for the highest stat and its size
-  if (statIntelligence === highestValue) {
-    if (highestValue >= 25) {
-      return "Grand Sage";
-    } else if (highestValue >= 10) {
-      return "Wise Mage";
-    } else {
-      return "Curious Scholar";
-    }
-  } else if (statStrength === highestValue) {
-    if (highestValue >= 25) {
-      return "Legendary Warrior";
-    } else if (highestValue >= 10) {
-      return "Mighty Knight";
-    } else {
-      return "Brave Traveler";
-    }
+  // Step 3: which stat is the highest?
+  let winningStat = "";
+  if (intValue === highestValue) {
+    winningStat = "INT";
+  } else if (strValue === highestValue) {
+    winningStat = "STR";
   } else {
-    if (highestValue >= 25) {
-      return "Master of Order";
-    } else if (highestValue >= 10) {
-      return "Guardian";
-    } else {
-      return "Dedicated Adventurer";
+    winningStat = "DISC";
+  }
+
+  // Step 4: look up the title for that stat and value (titlePaths is in items.js)
+  return getTitleFromPath(winningStat, highestValue);
+}
+
+// Finds the title in titlePaths for one stat code and value.
+// The tiers are listed from lowest to highest, so the last tier the value
+// reaches is the right one.
+function getTitleFromPath(statCode, statValue) {
+  let title = "Adventurer";
+  for (let p = 0; p < titlePaths.length; p++) {
+    if (titlePaths[p].statCode === statCode) {
+      const tiers = titlePaths[p].tiers;
+      for (let t = 0; t < tiers.length; t++) {
+        if (statValue >= tiers[t].min) {
+          title = tiers[t].name;
+        }
+      }
     }
   }
+  return title;
+}
+
+// The title of the REAL character (uses the real stats)
+function getCharacterTitle() {
+  return getTitleForStats(statIntelligence, statStrength, statDiscipline);
 }
 
 // Gives the player a level for every 50 XP (handles several level-ups at once).
@@ -510,8 +543,46 @@ function checkAchievements() {
     if (!alreadyUnlocked && isAchievementEarned(achievement)) {
       unlockedAchievementIds.push(achievement.id);
       showNotification("Achievement Unlocked: " + achievement.name + "!", "achievement");
+      addTimelineEvent("achievement", "Unlocked the achievement " + achievement.name);
     }
   }
+}
+
+// Returns how close the player is to an achievement: { current, target }.
+// Used by the achievement cards to draw progress bars.
+function getAchievementProgress(achievement) {
+  let current = 0;
+
+  if (achievement.type === "totalQuests") {
+    current = totalQuestsCompleted;
+  } else if (achievement.type === "perfectDay") {
+    // Count today's confirmed quests that are completed
+    if (selectionConfirmed) {
+      for (let i = 0; i < dailyQuests.length; i++) {
+        if (isQuestCompleted(dailyQuests[i].id)) {
+          current = current + 1;
+        }
+      }
+    }
+  } else if (achievement.type === "stat") {
+    current = getStatValue(achievement.statCode);
+  } else if (achievement.type === "level") {
+    current = playerLevel;
+  } else if (achievement.type === "itemsPurchased") {
+    current = totalItemsPurchased;
+  }
+
+  // Unlocked achievements always show as complete (they are permanent)
+  if (isIdInList(unlockedAchievementIds, achievement.id)) {
+    current = achievement.target;
+  }
+
+  // Never show more than the target (for example 12 / 10)
+  if (current > achievement.target) {
+    current = achievement.target;
+  }
+
+  return { current: current, target: achievement.target };
 }
 
 // --------------------------------------------------------------------------
@@ -542,7 +613,16 @@ function saveGameData() {
     activeTheme: activeTheme,
     unlockedAchievementIds: unlockedAchievementIds,
     totalQuestsCompleted: totalQuestsCompleted,
-    totalItemsPurchased: totalItemsPurchased
+    totalItemsPurchased: totalItemsPurchased,
+    // Version 4 data (preview variables are NOT saved on purpose)
+    nickname: playerNickname,
+    questHistory: questHistory,
+    growthTimeline: growthTimeline,
+    totalXPEarned: totalXPEarned,
+    totalCoinsEarned: totalCoinsEarned,
+    activeDates: activeDates,
+    trackingStartDate: trackingStartDate,
+    hasFullHistory: hasFullHistory
   };
 
   // Convert the JavaScript object into a JSON string before saving
@@ -654,10 +734,41 @@ function restoreVersion3Data(savedData) {
   }
 }
 
+// Restores the Version 4 data (nickname and history).
+// Older saves have no history, so we start recording from today and
+// remember that earlier progress was not recorded (hasFullHistory = false).
+// We never invent past quests or dates.
+function restoreVersion4Data(savedData) {
+  playerNickname = "";
+  if (typeof savedData.nickname === "string") {
+    playerNickname = savedData.nickname.trim().slice(0, MAX_NICKNAME_LENGTH);
+  }
+
+  questHistory = Array.isArray(savedData.questHistory) ? savedData.questHistory : [];
+  growthTimeline = Array.isArray(savedData.growthTimeline) ? savedData.growthTimeline : [];
+  activeDates = Array.isArray(savedData.activeDates) ? savedData.activeDates : [];
+  totalXPEarned = typeof savedData.totalXPEarned === "number" ? savedData.totalXPEarned : 0;
+  totalCoinsEarned = typeof savedData.totalCoinsEarned === "number" ? savedData.totalCoinsEarned : 0;
+
+  if (typeof savedData.trackingStartDate === "string" && savedData.trackingStartDate !== "") {
+    // A Version 4 save: keep its information
+    trackingStartDate = savedData.trackingStartDate;
+    hasFullHistory = savedData.hasFullHistory === true;
+  } else {
+    // An older save: tracking starts today
+    trackingStartDate = getTodayDateString();
+    hasFullHistory = false;
+  }
+}
+
 // Loads saved progress from localStorage and checks if the date changed
 function loadGameData() {
   const today = getTodayDateString();
   const savedText = localStorage.getItem(STORAGE_KEY);
+
+  // A brand-new player: history is complete from the very first day
+  trackingStartDate = today;
+  hasFullHistory = true;
 
   if (savedText !== null) {
     try {
@@ -666,6 +777,7 @@ function loadGameData() {
 
       // Restore player progress and customization (kept even when a new day starts)
       restoreVersion3Data(savedData);
+      restoreVersion4Data(savedData);
       restorePlayerData(savedData);
 
       // Only reuse the saved quests if they were made today
@@ -708,8 +820,10 @@ function updateCharacterDisplay() {
   document.getElementById("current-date").textContent = formatDisplayDate();
   document.getElementById("coin-balance").textContent = playerCoins;
 
-  // Update character level, title and XP numbers
+  // Update nickname, character level, title and XP numbers
   const title = getCharacterTitle();
+  document.getElementById("home-nickname").textContent = getDisplayName();
+  document.getElementById("wardrobe-nickname").textContent = getDisplayName();
   document.getElementById("player-level").textContent = playerLevel;
   document.getElementById("character-title").textContent = title;
   document.getElementById("wardrobe-title").textContent = title;
@@ -740,13 +854,22 @@ function renderCharacterPreviews() {
   document.getElementById("wardrobe-character-preview").innerHTML = characterSvg;
 }
 
-// Draws the unlocked achievements on the Home tab
+// The name shown above the character's title
+function getDisplayName() {
+  if (playerNickname === "") {
+    return "Adventurer";
+  }
+  return playerNickname;
+}
+
+// Draws the unlocked achievements on the Home tab (small badges).
+// The full collection (locked + unlocked) is in the Adventure Journal.
 function renderAchievements() {
   const listElement = document.getElementById("achievement-list");
   listElement.innerHTML = "";
 
   document.getElementById("achievement-count").textContent =
-    unlockedAchievementIds.length + " / " + achievementList.length + " unlocked";
+    "Achievements: " + unlockedAchievementIds.length + " / " + achievementList.length;
 
   // Loop through every achievement and draw only the unlocked ones
   for (let i = 0; i < achievementList.length; i++) {
@@ -996,12 +1119,55 @@ function renderDailyQuests() {
 
 // Redraws everything that depends on coins, level, items, or appearance.
 // (renderShop and renderWardrobe are in shop.js and wardrobe.js)
+// Version 4 adds the milestone box, the journal, the progression guide and previews.
 function refreshAllScreens() {
   updateCharacterDisplay();
   renderCharacterPreviews();
   renderAchievements();
+  renderNextMilestone();
   renderShop();
   renderWardrobe();
+  renderJournal();
+  refreshProgressionGuideIfOpen();
+  refreshPreviewDisplays();
+}
+
+// --------------------------------------------------------------------------
+// 8b. Pop-up Windows (modals)
+// --------------------------------------------------------------------------
+
+// Opens a pop-up window by its id
+function openModal(modalId) {
+  document.getElementById(modalId).classList.remove("hidden");
+}
+
+// Closes a pop-up window by its id
+function closeModal(modalId) {
+  document.getElementById(modalId).classList.add("hidden");
+}
+
+// True if a pop-up window is open
+function isModalOpen(modalId) {
+  return !document.getElementById(modalId).classList.contains("hidden");
+}
+
+// Closes whichever pop-up is open (used by the Escape key)
+function closeAllModals() {
+  if (isModalOpen("item-preview-modal")) {
+    closeItemPreview();
+  }
+  closeModal("progression-modal");
+  closeModal("settings-modal");
+}
+
+// Clicking the dark area around a pop-up closes it
+function setUpModalCloseOnBackground(modalId, closeFunction) {
+  const overlay = document.getElementById(modalId);
+  overlay.addEventListener("click", function (event) {
+    if (event.target === overlay) {
+      closeFunction();
+    }
+  });
 }
 
 // --------------------------------------------------------------------------
@@ -1139,8 +1305,9 @@ function completeQuest(questId) {
     return;
   }
 
-  // Remember the level before this quest, so we can tell if the player levels up
+  // Remember the level and title before this quest, so we can tell if they change
   const levelBeforeQuest = playerLevel;
+  const titleBeforeQuest = getCharacterTitle();
 
   // 1. Add the quest's XP reward
   playerXP = playerXP + selectedQuest.xpReward;
@@ -1161,6 +1328,12 @@ function completeQuest(questId) {
   completedQuestIds.push(selectedQuest.id);
   totalQuestsCompleted = totalQuestsCompleted + 1;
 
+  // Version 4: write it in the Adventure Journal (journal.js)
+  totalXPEarned = totalXPEarned + selectedQuest.xpReward;
+  totalCoinsEarned = totalCoinsEarned + selectedQuest.coinReward;
+  recordQuestHistory(selectedQuest);
+  recordActiveDate();
+
   // Clear old notifications and show the quest reward message
   clearNotifications();
   showNotification(
@@ -1171,6 +1344,21 @@ function completeQuest(questId) {
   // Level up (can happen more than once) and tell the player what unlocked
   processLevelUps();
   announceLevelUp(levelBeforeQuest);
+
+  // Record every level gained in the Growth Timeline (one entry per level)
+  for (let level = levelBeforeQuest + 1; level <= playerLevel; level++) {
+    addTimelineEvent("level", "Reached Level " + level);
+  }
+
+  // Record a title change in the Growth Timeline
+  const titleAfterQuest = getCharacterTitle();
+  if (titleAfterQuest !== titleBeforeQuest) {
+    if (titleAfterQuest === "Adventurer") {
+      addTimelineEvent("title", "Title changed back to Adventurer (two stats are tied)");
+    } else {
+      addTimelineEvent("title", "Earned the title " + titleAfterQuest);
+    }
+  }
 
   // Unlock any achievements the player just earned
   checkAchievements();
@@ -1184,11 +1372,11 @@ function completeQuest(questId) {
 }
 
 // --------------------------------------------------------------------------
-// 12. Navigation Tabs (Home / Shop / Wardrobe)
+// 12. Navigation Tabs (Home / Shop / Wardrobe / Adventure Journal)
 // --------------------------------------------------------------------------
-const tabNames = ["home", "shop", "wardrobe"];
+const tabNames = ["home", "shop", "wardrobe", "journal"];
 
-// Shows one tab and hides the other two
+// Shows one tab and hides the others
 function showTab(tabToShow) {
   for (let i = 0; i < tabNames.length; i++) {
     const tabName = tabNames[i];
@@ -1209,6 +1397,8 @@ function showTab(tabToShow) {
     renderShop();
   } else if (tabToShow === "wardrobe") {
     renderWardrobe();
+  } else if (tabToShow === "journal") {
+    renderJournal();
   }
 }
 
@@ -1227,7 +1417,7 @@ function setUpNavButton(tabName) {
 // Resets all saved progress after user confirmation
 function resetSavedProgress() {
   const confirmed = confirm(
-    "Reset ALL saved Life Quest data (level, XP, coins, stats, quests, items, appearance, theme and achievements)?"
+    "Reset ALL saved Life Quest data (nickname, level, XP, coins, stats, quests, items, appearance, theme, achievements and journal history)?"
   );
 
   if (!confirmed) {
@@ -1253,6 +1443,20 @@ function resetSavedProgress() {
   totalQuestsCompleted = 0;
   totalItemsPurchased = 0;
 
+  // Reset Version 4 data
+  playerNickname = "";
+  questHistory = [];
+  growthTimeline = [];
+  totalXPEarned = 0;
+  totalCoinsEarned = 0;
+  activeDates = [];
+  trackingStartDate = getTodayDateString();
+  hasFullHistory = true;
+
+  // End any previews and close pop-ups
+  closeAllModals();
+  stopThemePreview();
+
   // Generate 8 fresh quest options (nothing selected or confirmed)
   setUpNewQuestDay();
 
@@ -1261,9 +1465,12 @@ function resetSavedProgress() {
   applyTheme();
   refreshAllScreens();
   renderQuestPanel();
+  showTab("home");
 
   clearNotifications();
-  showNotification("Saved progress reset! New quest options generated.", "info");
+
+  // Go back to the welcome screen (welcome.js)
+  showWelcomeScreen();
 }
 
 // --------------------------------------------------------------------------
@@ -1291,6 +1498,23 @@ function startGame() {
 
   const startBtn = document.getElementById("start-adventure-btn");
   startBtn.addEventListener("click", confirmSelection);
+
+  // Version 4 buttons and windows (progression.js, preview.js, welcome.js)
+  setUpProgressionGuide();
+  setUpPreviews();
+  setUpWelcomeAndSettings();
+
+  // The Escape key closes any open pop-up window
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      closeAllModals();
+    }
+  });
+
+  // First visit (or no nickname yet): show the welcome screen
+  if (playerNickname === "") {
+    showWelcomeScreen();
+  }
 }
 
 // Run startGame once the HTML document has finished loading
